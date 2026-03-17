@@ -1,0 +1,6 @@
+interface:
+  display_name: "Suggest"
+  short_description: "막연한 학습 욕구를 루틴/즉석 학습 주제로 구체화"
+  default_prompt: "Use $suggest to turn a vague learning goal into concrete $routine and $learn topics after narrowing questions and brief research."
+policy:
+  allow_implicit_invocation: false
