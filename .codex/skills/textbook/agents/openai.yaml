@@ -1,0 +1,11 @@
+interface:
+  display_name: "Textbook"
+  short_description: "주제를 교과서 구조로 깊게 문서화하는 학습 스킬"
+  default_prompt: "Use $textbook to design a topic outline and build textbook-style notes with evidence, practice, and interview points."
+policy:
+  allow_implicit_invocation: false
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "study"
+      description: "study MCP server"
