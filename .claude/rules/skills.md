@@ -8,7 +8,8 @@
 - `/project <경로> [영역]` — 프로젝트 소스 분석 → 개선
 - `/test [skill] [level]` — 코딩 테스트 → 4축 평가
 - `/loop-code [project-path] <목표>` — 자연어 목표 → 피드백 루프 계획 → 섹션별 코딩+검증
+- `/textbook <주제>` — 특정 주제를 교과서처럼 체계적으로 문서화 ("왜?" 중심, 일관된 템플릿)
 
 ## 실행 규칙
 - 각 skill의 `allowed-tools` 범위를 넘지 않는다.
-- active skill(`suggest`, `routine`, `learn`, `review`, `project`, `test`, `loop-code`)은 `disable-model-invocation: true`를 유지한다.
+- active skill(`suggest`, `routine`, `learn`, `review`, `project`, `test`, `loop-code`, `textbook`)은 `disable-model-invocation: true`를 유지한다.
