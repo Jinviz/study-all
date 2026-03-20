@@ -1,0 +1,11 @@
+interface:
+  display_name: "Explain"
+  short_description: "파인만 기법으로 배운 개념을 설명 연습하고 gap을 발견"
+  default_prompt: "Use $explain to practice explaining a concept you've learned, get accuracy feedback, and write a reference document."
+policy:
+  allow_implicit_invocation: false
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "study"
+      description: "study MCP server"

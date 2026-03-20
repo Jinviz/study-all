@@ -2,7 +2,7 @@
 
 ## 목적
 
-- 이 저장소의 기본 실행 인터페이스는 `/suggest`, `/routine`, `/learn`, `/review`, `/project`, `/loop-code`, `/test`, 7개 스킬이다.
+- 이 저장소의 기본 실행 인터페이스는 `/suggest`, `/routine`, `/learn`, `/review`, `/project`, `/loop-code`, `/test`, `/explain`, 8개 스킬이다.
 - 모든 학습/복습 상태 계산은 study MCP 결과를 단일 진실 원천으로 사용한다.
 
 ## 필수 원칙

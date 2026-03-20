@@ -7,6 +7,8 @@
 - 프로젝트 분석 모드: `{project}/.study/plan.md` + `{project}/.study/{Area-Name}.md`
 - 루틴 모드: `study/.routine/state.md`, `study/.routine/history.md`, `study/.routine/forges/{날짜}-{주제}.md`, `study/.routine/transcripts/{날짜}-{주제}.md`, `study/.routine/.session-log.{날짜}-{주제}.jsonl`
 - 프로젝트 루틴 모드: `{project}/.study/.routine/state.md`, `{project}/.study/.routine/history.md`, `{project}/.study/.routine/forges/{날짜}-{주제}.md`, `{project}/.study/.routine/transcripts/{날짜}-{주제}.md`, `{project}/.study/.routine/.session-log.{날짜}-{주제}.jsonl`
+- 설명 연습 모드: `study/explain/topics/<주제명>/session-state.md`, `study/explain/topics/<주제명>/article.md`, `study/explain/topics/<주제명>/transcript.md`
+- Gap 등록: `study/suggest/{날짜}-explain-{주제}.md`
 - 레거시 기록(`study/src/**`, `{project}/.study/apply/**`)은 읽기 전용으로만 보존한다.
 
 ## 변경 규칙

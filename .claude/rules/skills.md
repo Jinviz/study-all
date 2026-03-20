@@ -9,8 +9,9 @@
 - `/project <경로> [영역]` — 프로젝트 소스 분석 → 개선
 - `/test [skill] [level]` — 코딩 테스트 → 4축 평가
 - `/loop-code [project-path] <목표>` — 자연어 목표 → 피드백 루프 계획 → 섹션별 코딩+검증
+- `/explain <주제>` — 파인만 기법 설명 연습 → 평가 → 문서 작성 → gap 대기열 등록
 
 ## 실행 규칙
 
 - 각 skill의 `allowed-tools` 범위를 넘지 않는다.
-- active skill(`suggest`, `routine`, `learn`, `review`, `project`, `test`, `loop-code`)은 `disable-model-invocation: true`를 유지한다.
+- active skill(`suggest`, `routine`, `learn`, `review`, `project`, `test`, `loop-code`, `explain`)은 `disable-model-invocation: true`를 유지한다.
