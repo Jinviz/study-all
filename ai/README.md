@@ -40,6 +40,16 @@
   - 원문: `https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents`
   - 초점: long-running agent용 initializer/coding agent 분리, feature list, progress notes, clean state
 
+### 구축 사례 & 실전 가이드
+
+- `harness-case-joseph0926.md`
+  - 대상: joseph0926 블로그 레포 (Next.js 16 + tRPC + Prisma 모노레포)
+  - 초점: 초안→피드백→개선 과정, 병목과 해결, 레퍼런스 원칙 매핑, 최종 구조
+- `visualization-in-harness.md`
+  - 초점: 하네스에서의 시각화와 검증. 환경별(데스크톱/CLI/Python/웹/SSH) 도구 비교, 3계층 스택(시각화/설명/검증)
+- `skills/harness/SKILL.md`
+  - 초점: /harness 범용 워크플로우 스킬. 7-Gate 강제, 태스크 문서, 세션 상태 관리
+
 ## Quick Mapping
 
 - 하네스 전체 철학을 먼저 잡고 싶다 -> `harness-engineering.md`
@@ -49,6 +59,9 @@
 - eval 체계를 만들고 싶다 -> `demystifying-evals-for-ai-agents.md`
 - 병렬 에이전트 팀이나 task lock 패턴이 궁금하다 -> `building-c-compiler.md`
 - 긴 작업을 여러 세션에 걸쳐 안정적으로 이어가고 싶다 -> `effective-harnesses-for-long-running-agents.md`
+- 실제 프로젝트에 하네스를 적용한 사례를 보고 싶다 -> `harness-case-joseph0926.md`
+- 에이전트 시각화와 환경별 도구 선택이 궁금하다 -> `visualization-in-harness.md`
+- /harness 워크플로우 스킬을 쓰고 싶다 -> `skills/harness/SKILL.md`
 
 ## Files
 
