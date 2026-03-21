@@ -4,17 +4,18 @@ Claude/Codex용 학습 스킬 + study MCP 서버를 함께 관리하는 저장�
 
 ## Active Skills
 
-현재 운영 스킬은 아래 7개입니다.
+현재 운영 스킬은 아래 8개입니다.
 
 | 목적 | Claude | Codex |
 | --- | --- | --- |
 | 막연한 학습 욕구를 구체적인 주제로 좁히기 | `/suggest <배우고 싶은 것>` | `$suggest <배우고 싶은 것>` |
 | 학습 파이프라인 오케스트레이션 (7-Phase) | `/routine [주제]` | `$routine [주제]` |
-| 자유 Q&A 학습 | `/learn <질문>` | `$learn <질문>` |
+| 자유 Q&A 학습 | `/learn [project-path] <질문>` | `$learn [project-path] <질문>` |
 | 복습 큐 기반 문제 풀이 | `/review <skill> [topic]` | `$review <skill> [topic]` |
 | 프로젝트 분석/개선 | `/project <path> [area]` | `$project <path> [area]` |
 | 추상적 구현 요청을 설계/계획/검증 루프로 구체화 | `/loop-code [path] <goal>` | `$loop-code [path] <goal>` |
 | 학습 기반 코딩 테스트 + 4축 평가 | `/test [skill] [level]` | `$test [skill] [level]` |
+| 파인만 방식 설명 연습 | `/explain <주제>` | `$explain <주제>` |
 
 ### Routine Phase 구조
 

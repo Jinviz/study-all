@@ -31,6 +31,7 @@ study-all/
 ├── ref/                   # 소스코드 레퍼런스
 ├── scripts/
 │   ├── check-docs.sh
+│   ├── generate-codex-skills.sh
 │   ├── sync-claude-home.sh
 │   └── sync-codex-home.sh
 └── mcp/                   # study MCP 서버
@@ -38,7 +39,7 @@ study-all/
 
 ## 운영 메모
 
-- 기본 실행 경로는 `/suggest`, `/routine`, `/learn`, `/review`, `/project`, `/loop-code`, `/test`, `/textbook`, `/explain` 9개 스킬이다.
+- 기본 실행 경로는 `/suggest`, `/routine`, `/learn`, `/review`, `/project`, `/loop-code`, `/test`, `/explain` 8개 스킬이다.
 - 학습 기록은 `study/` 디렉토리에 저장된다.
-- home sync: `bash scripts/sync-claude-home.sh --apply`, `bash scripts/sync-codex-home.sh --apply`
+- home sync: `bash scripts/generate-codex-skills.sh --apply`, `bash scripts/sync-claude-home.sh --apply`, `bash scripts/sync-codex-home.sh --apply`
 - 검증 명령은 `.claude/rules/docs.md`를 따른다.
