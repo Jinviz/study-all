@@ -24,6 +24,7 @@ const contextSchema = z.object({
 const getQueueInputSchema = z.object({
   context: contextSchema,
   skill: z.string().optional(),
+  topic: z.string().optional(),
 });
 
 const recordResultInputSchema = z.object({
@@ -64,6 +65,7 @@ const appendQnAInputSchema = z.object({
   context: contextSchema,
   skill: z.string().optional(),
   topic: z.string(),
+  sourceLabel: z.string().optional(),
   items: z.array(
     z.object({
       concept: z.string(),
@@ -71,10 +73,18 @@ const appendQnAInputSchema = z.object({
       userAnswer: z.string(),
       hint: z.string().optional(),
       score: z.enum(["wrong", "retry_pass", "first_pass"]),
-      level: z.enum(["L1", "L2", "L3", "L4"]),
+      level: z.enum(["L1", "L2", "L3", "L4"]).optional(),
+      resultLevel: z.enum(["L1", "L2", "L3", "L4"]).optional(),
     }),
   ),
 });
+
+const ROUTINE_SKILL = "routine";
+const ROUTINE_NOTES_RELATIVE_PATH = path.join(".routine", "notes");
+
+function normalizeTopicToken(input: string): string {
+  return input.trim().toLowerCase().replace(/[\s._/\\-]+/g, "");
+}
 
 function toDateOnly(date: Date): string {
   return date.toISOString().slice(0, 10);
@@ -148,6 +158,9 @@ function resolveReviewDir(context: Awaited<ReturnType<typeof resolveContextData>
   const resolvedSkill = skill ?? context.skill;
   if (!resolvedSkill) {
     throw new Error("skill is required in skill mode");
+  }
+  if (resolvedSkill === ROUTINE_SKILL) {
+    return path.join(context.notesDir, ROUTINE_NOTES_RELATIVE_PATH);
   }
   return path.join(context.notesDir, resolvedSkill);
 }
@@ -304,6 +317,12 @@ export async function reviewGetQueue(
 ): Promise<Envelope<{ today: string; items: ReviewQueueItem[]; graduated: number; totalActive: number }>> {
   const parsed = getQueueInputSchema.parse(input);
   const resolvedSkill = parsed.skill ?? parsed.context.skill;
+  const normalizedTopic = parsed.topic ? normalizeTopicToken(parsed.topic) : "";
+  const matchesTopicFilter = (topic: string): boolean => {
+    if (normalizedTopic === "") return true;
+    const normalized = normalizeTopicToken(topic);
+    return normalized === normalizedTopic || normalized.includes(normalizedTopic) || normalizedTopic.includes(normalized);
+  };
 
   const today = toDateOnly(clock.now());
   const dirs: Array<{ skill: string; dir: string }> = [];
@@ -314,7 +333,7 @@ export async function reviewGetQueue(
   } else if (resolvedSkill) {
     // 단일 skill (기존 동작)
     const context = await resolveContextData({ ...parsed.context, skill: resolvedSkill } as ContextInput);
-    dirs.push({ skill: resolvedSkill, dir: path.join(context.notesDir, resolvedSkill) });
+    dirs.push({ skill: resolvedSkill, dir: resolveReviewDir(context, resolvedSkill) });
   } else {
     // all-skills (새 동작)
     const cfg = loadConfig();
@@ -325,12 +344,12 @@ export async function reviewGetQueue(
         dirs.push({ skill: entry.name, dir: path.join(notesDir, entry.name) });
       }
     }
-    const transcriptsDir = path.join(notesDir, ".routine", "transcripts");
+    const routineNotesDir = path.join(notesDir, ROUTINE_NOTES_RELATIVE_PATH);
     try {
-      await fs.access(transcriptsDir);
-      dirs.push({ skill: "routine", dir: transcriptsDir });
+      await fs.access(routineNotesDir);
+      dirs.push({ skill: ROUTINE_SKILL, dir: routineNotesDir });
     } catch {
-      // transcripts 디렉토리 없으면 skip
+      // routine notes 디렉토리 없으면 skip
     }
   }
 
@@ -346,9 +365,13 @@ export async function reviewGetQueue(
         (file) => !file.endsWith("plan.md") && !file.endsWith("-quiz.md") && !file.endsWith("-meta.md") && !file.endsWith("-qa.md"),
       );
       for (const topicFile of topicFiles) {
+        const topic = path.basename(topicFile, ".md");
+        if (!matchesTopicFilter(topic)) {
+          continue;
+        }
         items.push({
           skill,
-          topic: path.basename(topicFile, ".md"),
+          topic,
           concept: "핵심 개념",
           level: "L1",
           nextReview: today,
@@ -361,6 +384,9 @@ export async function reviewGetQueue(
     }
 
     for (const topicEntry of topics) {
+      if (!matchesTopicFilter(topicEntry.topic)) {
+        continue;
+      }
       if (!topicEntry.reviewMetaPath) {
         items.push({
           skill,
@@ -421,12 +447,13 @@ export async function reviewAppendQnA(
   const filePath = await resolveQaPath(dir, parsed.topic, today.slice(0, 7));
 
   const existing = await readText(filePath);
-  const marker = context.mode === "project" ? "via /project-review" : "via /review";
+  const marker = parsed.sourceLabel ?? (context.mode === "project" ? "via /project-review" : "via /review");
 
   const itemsText = parsed.items
     .map((item) => {
+      const level = item.resultLevel ?? item.level ?? "L1";
       const lines = [
-        `### ${item.concept} [${item.score} → ${item.level}]`,
+        `### ${item.concept} [${item.score} → ${level}]`,
         `**Q**: ${item.question}`,
         `**A**: ${item.userAnswer}`,
       ];

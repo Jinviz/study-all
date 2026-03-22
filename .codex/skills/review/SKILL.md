@@ -1,11 +1,14 @@
 ---
 name: review
-description: 복습 대기열을 기준으로 1문제씩 출제하고 결과를 study MCP에 기록한다. "복습하자", "복습 시간", "복습 할게", "review 하자", "간격 반복", "외운 거 확인" 등 복습 관련 요청 시 사용한다. Codex에서는 `$review [skill] [topic]`으로 호출한다.
+description: 복습 대기열을 기준으로 1문제씩 출제하고 결과를 study MCP에 기록한다. "복습하자", "복습 시간", "복습 할게", "review 하자", "간격 반복", "외운 거 확인" 등 복습 관련 요청 시 사용한다. routine 세션에서 생성한 복습도 포함한다. Codex에서는 `$review [skill|routine] [topic]`으로 호출한다.
 ---
 
 # review
 
-입력: `$review [skill] [topic]`
+입력: `$review [skill|routine] [topic]`
+
+- `routine`은 `study/.routine/notes/`에 저장된 루틴 복습 큐를 의미한다.
+- 첫 인자가 `study/.routine/review-meta.jsonl` 같은 legacy fallback 경로면, 최신 routine note/meta가 있으면 그것을 우선 사용하고 `skill=routine`으로 정규화한다.
 
 ## 세션 상태 보존
 
@@ -38,12 +41,15 @@ items:
 
 ## Phase 0: 큐 확인
 
-1. `호출 인자`에서 `[skill] [topic]` 파싱 (둘 다 선택)
+1. `호출 인자`에서 `[skill|routine] [topic]` 파싱 (둘 다 선택)
+   - `routine` 지정 시 routine note 기반 큐를 사용한다.
+   - legacy fallback 경로 입력 시 routine 큐로 정규화한다.
 2. 세션 복원 체크 (위 참조)
 3. 큐 로드:
    - skill 지정 시: `review.getQueue(context={mode=skill, skill=<skill>}, skill=<skill>)`
+   - routine 지정 시: `review.getQueue(context={mode=skill, skill="routine"}, skill="routine", topic=<topic?>)`
    - skill 미지정 시: `review.getQueue(context={mode=skill})` → 전체 skill 큐
-   - topic 지정 시: 해당 topic 개념만 필터링
+   - topic 지정 시: `topic=<topic>`으로 MCP 단계에서 필터링
 4. 큐가 비어있으면: "복습 대기 개념이 없습니다. `$routine`으로 학습을 진행하세요." → 종료
 5. 배치 결정: overdueDays 순 정렬, 최대 10개
 6. 오리엔테이션 출력:
@@ -136,9 +142,11 @@ items:
 
 ### 2-A. Q&A 기록
 
-`review.appendQnA(context, skill, topic, items)` 호출:
+`review.appendQnA(context, skill, topic, sourceLabel?, items)` 호출:
 - 세션 중 수행한 모든 Q&A를 topic별로 그룹화하여 기록
-- 각 item: `{ concept, question, userAnswer, hint?, score, level }`
+- 각 item: `{ concept, question, userAnswer, hint?, score, resultLevel }`
+- `resultLevel`은 `recordResult` 호출 이후의 최신 level을 사용한다.
+- routine 복습이면 `sourceLabel: "via /review (routine)"`를 사용한다.
 
 ### 2-B. 세션 요약 출력
 

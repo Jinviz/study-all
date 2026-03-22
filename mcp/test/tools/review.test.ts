@@ -45,6 +45,30 @@ describe("review tools", () => {
     expect(skills).toContain("nextjs");
   });
 
+  it("review.getQueue without skill includes routine notes queue", async () => {
+    const base = path.join(os.tmpdir(), `mcp-review-routine-all-${Date.now()}`);
+    process.env.STUDY_ROOT = base;
+    mkdirSync(path.join(base, "study", ".routine", "notes"), { recursive: true });
+
+    writeFileSync(
+      path.join(base, "study", ".routine", "notes", "2026-03-21-react-next.md"),
+      "# React Next 앱 구조의 판단 기준\n",
+      "utf8",
+    );
+    writeFileSync(
+      path.join(base, "study", ".routine", "notes", "2026-03-21-react-next-meta.md"),
+      "# 2026-03-21-react-next Review Meta\n\nsessionCount: 1\n\n| Concept | Level | Streak | NextReview | Graduated | Attempts |\n|---|---|---:|---|---|---:|\n| boundary | L1 | 0 | 2026-01-01 | false | 0 |\n",
+      "utf8",
+    );
+
+    const result = await reviewGetQueue({
+      context: { mode: "skill" },
+    });
+
+    expect(result.data.items.some((item) => item.skill === "routine")).toBe(true);
+    expect(result.data.items.some((item) => item.concept === "boundary")).toBe(true);
+  });
+
   it("review.getQueue in skill mode scopes to one skill", async () => {
     const base = path.join(os.tmpdir(), `mcp-review-skill-queue-${Date.now()}`);
     process.env.STUDY_ROOT = base;
@@ -98,6 +122,85 @@ describe("review tools", () => {
     expect(result.data.items.every((item) => item.skill === "react")).toBe(true);
     expect(result.data.items.some((item) => item.topic === "React-Queue")).toBe(true);
     expect(result.data.items.some((item) => item.topic === "Nextjs-Queue")).toBe(false);
+  });
+
+  it("review.getQueue in skill mode supports routine alias", async () => {
+    const base = path.join(os.tmpdir(), `mcp-review-routine-skill-${Date.now()}`);
+    process.env.STUDY_ROOT = base;
+    mkdirSync(path.join(base, "study", ".routine", "notes"), { recursive: true });
+
+    writeFileSync(
+      path.join(base, "study", ".routine", "notes", "2026-03-21-react-next.md"),
+      "# React Next 앱 구조의 판단 기준\n",
+      "utf8",
+    );
+    writeFileSync(
+      path.join(base, "study", ".routine", "notes", "2026-03-21-react-next-meta.md"),
+      "# 2026-03-21-react-next Review Meta\n\nsessionCount: 1\n\n| Concept | Level | Streak | NextReview | Graduated | Attempts |\n|---|---|---:|---|---|---:|\n| boundary | L1 | 0 | 2026-01-01 | false | 0 |\n",
+      "utf8",
+    );
+
+    const result = await reviewGetQueue({
+      context: { mode: "skill", skill: "routine" },
+      skill: "routine",
+    });
+
+    expect(result.data.items.length).toBe(1);
+    expect(result.data.items[0]?.skill).toBe("routine");
+    expect(result.data.items[0]?.topic).toBe("2026-03-21-react-next");
+  });
+
+  it("review.getQueue applies topic filter", async () => {
+    const base = path.join(os.tmpdir(), `mcp-review-topic-filter-${Date.now()}`);
+    process.env.STUDY_ROOT = base;
+    mkdirSync(path.join(base, "study", "react"), { recursive: true });
+
+    await reviewSaveMeta({
+      context: { mode: "skill", skill: "react" },
+      skill: "react",
+      topic: "React-Queue",
+      meta: {
+        concepts: [
+          {
+            name: "dispatcher",
+            level: "L2",
+            streak: 1,
+            nextReview: "2026-01-01",
+            graduated: false,
+            attempts: 1,
+          },
+        ],
+        sessionCount: 1,
+      },
+    });
+
+    await reviewSaveMeta({
+      context: { mode: "skill", skill: "react" },
+      skill: "react",
+      topic: "State-Queue",
+      meta: {
+        concepts: [
+          {
+            name: "state",
+            level: "L1",
+            streak: 0,
+            nextReview: "2026-01-01",
+            graduated: false,
+            attempts: 0,
+          },
+        ],
+        sessionCount: 0,
+      },
+    });
+
+    const result = await reviewGetQueue({
+      context: { mode: "skill", skill: "react" },
+      skill: "react",
+      topic: "react queue",
+    });
+
+    expect(result.data.items.length).toBe(1);
+    expect(result.data.items[0]?.topic).toBe("React-Queue");
   });
 
   it("review.saveMeta and review.getMeta round-trip", async () => {
@@ -237,6 +340,32 @@ describe("review tools", () => {
     expect(content).toContain("**Hint**: 힌트입니다");
   });
 
+  it("review.appendQnA supports resultLevel and sourceLabel", async () => {
+    const base = path.join(os.tmpdir(), `mcp-review-qa-result-level-${Date.now()}`);
+    process.env.STUDY_ROOT = base;
+    mkdirSync(path.join(base, ".study"), { recursive: true });
+
+    const result = await reviewAppendQnA({
+      context: { mode: "project", projectPath: base },
+      topic: "Demo",
+      sourceLabel: "via /review (routine)",
+      items: [
+        {
+          concept: "dispatcher",
+          question: "Q?",
+          userAnswer: "A",
+          score: "first_pass",
+          resultLevel: "L2",
+        },
+      ],
+    });
+
+    const content = readFileSync(result.data.filePath, "utf8");
+    expect(content).toContain("## ");
+    expect(content).toContain("(via /review (routine))");
+    expect(content).toContain("first_pass → L2");
+  });
+
   it("review.recordResult wrong resets streak and downgrades level", async () => {
     const base = path.join(os.tmpdir(), `mcp-review-wrong-${Date.now()}`);
     process.env.STUDY_ROOT = base;
@@ -369,6 +498,35 @@ describe("review tools", () => {
 
     expect(result.data.streak).toBe(1);
     expect(result.data.level).toBe("L2");
+  });
+
+  it("review.recordResult supports routine alias on routine notes", async () => {
+    const base = path.join(os.tmpdir(), `mcp-review-routine-record-${Date.now()}`);
+    process.env.STUDY_ROOT = base;
+    mkdirSync(path.join(base, "study", ".routine", "notes"), { recursive: true });
+
+    writeFileSync(
+      path.join(base, "study", ".routine", "notes", "2026-03-21-react-next.md"),
+      "# React Next 앱 구조의 판단 기준\n",
+      "utf8",
+    );
+    writeFileSync(
+      path.join(base, "study", ".routine", "notes", "2026-03-21-react-next-meta.md"),
+      "# 2026-03-21-react-next Review Meta\n\nsessionCount: 0\n\n| Concept | Level | Streak | NextReview | Graduated | Attempts |\n|---|---|---:|---|---|---:|\n| boundary | L1 | 0 | 2026-01-01 | false | 0 |\n",
+      "utf8",
+    );
+
+    const result = await reviewRecordResult({
+      context: { mode: "skill", skill: "routine" },
+      skill: "routine",
+      topic: "2026-03-21-react-next",
+      concept: "boundary",
+      score: "first_pass",
+    });
+
+    expect(result.data.level).toBe("L2");
+    const meta = readFileSync(path.join(base, "study", ".routine", "notes", "2026-03-21-react-next-meta.md"), "utf8");
+    expect(meta).toContain("| boundary | L2 | 1 |");
   });
 
   it("review.getQueue excludes graduated items", async () => {

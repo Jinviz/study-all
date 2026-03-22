@@ -5,10 +5,27 @@ import { describe, expect, it } from "vitest";
 import { sessionAppendLog, sessionGetResumePoint, sessionGetSourceDigest, sessionGetSourcePaths } from "../../src/tools/session.js";
 
 const ROOT = path.resolve(new URL("../../../", import.meta.url).pathname);
+const REACT_FIXTURE_DIR = path.join(ROOT, "mcp", "test", "fixtures", "react");
+
+function setupSkillStudyRoot(options: { skill: string; files?: Array<{ name: string; content: string }> }): string {
+  const base = path.join(os.tmpdir(), `mcp-session-skill-${options.skill}-${Date.now()}`);
+  const skillDir = path.join(base, "study", options.skill);
+  mkdirSync(skillDir, { recursive: true });
+
+  for (const file of options.files ?? []) {
+    writeFileSync(path.join(skillDir, file.name), file.content, "utf8");
+  }
+
+  return base;
+}
 
 describe("session tools", () => {
   it("session.getResumePoint returns existing resume", async () => {
-    process.env.STUDY_ROOT = ROOT;
+    const fixture = readFileSync(path.join(REACT_FIXTURE_DIR, "React-Core-API.md"), "utf8");
+    process.env.STUDY_ROOT = setupSkillStudyRoot({
+      skill: "react",
+      files: [{ name: "React-Core-API.md", content: fixture }],
+    });
 
     const result = await sessionGetResumePoint({
       context: { mode: "skill", skill: "react" },
@@ -16,7 +33,7 @@ describe("session tools", () => {
     });
 
     expect(result.data.exists).toBe(true);
-    expect(result.data.lastDate).toBe("2026-02-24");
+    expect(result.data.lastDate).toBe("2026-02-22");
   });
 
   it("session.appendLog appends section", async () => {
@@ -102,7 +119,7 @@ describe("session tools", () => {
 
   it("session.getSourcePaths supports sourceDir override when skill source is not auto-detected", async () => {
     process.env.STUDY_ROOT = ROOT;
-    const sourceDir = path.join(ROOT, "ref", "react");
+    const sourceDir = REACT_FIXTURE_DIR;
 
     const result = await sessionGetSourcePaths({
       context: { mode: "skill", skill: "learn" },
@@ -128,7 +145,7 @@ describe("session tools", () => {
 
   it("session.getSourceDigest supports sourceDir override when skill source is not auto-detected", async () => {
     process.env.STUDY_ROOT = ROOT;
-    const sourceDir = path.join(ROOT, "ref", "react");
+    const sourceDir = REACT_FIXTURE_DIR;
 
     const result = await sessionGetSourceDigest({
       context: { mode: "skill", skill: "learn" },

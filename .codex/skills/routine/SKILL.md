@@ -277,10 +277,11 @@ FAIL은 "정확히 여기서 모른다"를 아는 것입니다.
 ### PASS 경로
 
 1. 핵심 개념 3~5개 추출 → 사용자 확인
-2. `review.saveMeta` 호출하여 L1/streak:0/nextReview:내일로 등록
-   - skill 모드: `review.saveMeta({ context: { mode: "skill", skill: "{스킬명}" }, topic, meta: { concepts, sessionCount: 1 } })`
-   - project 모드: `review.saveMeta({ context: { mode: "project", projectPath }, topic, meta: { concepts, sessionCount: 1 } })`
-3. `routine.appendEntry({ entry: { phase: 4, type: "checkpoint", q1, q1Answer, q2, q2Answer, aiFeedback, result: "PASS" } })`
+2. skill 모드에서는 concept 목록만 확보하고 **아직 `review.saveMeta`를 호출하지 않는다**.
+   - 이유: skill 모드 routine review는 Phase 5에서 생성할 `study/.routine/notes/{날짜}-{주제}.md` note basename을 review topic id로 사용한다.
+3. project 모드에서는 기존대로 `review.saveMeta` 호출 가능:
+   - `review.saveMeta({ context: { mode: "project", projectPath }, topic, meta: { concepts, sessionCount: 1 } })`
+4. `routine.appendEntry({ entry: { phase: 4, type: "checkpoint", q1, q1Answer, q2, q2Answer, aiFeedback, result: "PASS" } })`
 
 ### FAIL 경로
 
@@ -352,7 +353,12 @@ Phase 5에서 state.md 최종 갱신 시 `inProgress*` 필드를 제거한다.
 
 ### 5-D. 결과물 기록
 
-**PASS 경로:** review 등록 완료를 보고 (Phase 4에서 이미 `review.saveMeta` 호출됨).
+**PASS 경로:**
+1. skill 모드:
+   - Phase 5-C에서 note를 생성한 뒤, note basename `{날짜}-{slug}`를 review topic id로 사용한다.
+   - `review.saveMeta({ context: { mode: "skill", skill: "routine" }, skill: "routine", topic: "{날짜}-{slug}", meta: { concepts, sessionCount: 1 } })`
+   - 이후 review는 `$review routine` 또는 `$review routine {날짜}-{slug}`로 이어간다.
+2. project 모드: review 등록 완료를 보고 (Phase 4에서 이미 `review.saveMeta` 호출됨).
 
 **FAIL 경로:**
 1. state.md의 nextSeed에 막힌 지점 기록
