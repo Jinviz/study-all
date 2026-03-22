@@ -109,7 +109,6 @@
 ## 바로 시작하려면
 
 [x] `$routine React Next 앱 구조의 판단 기준: 서버/클라이언트/파생 계산 경계`
-
-[ ] `$routine API 응답에서 UI props까지: React Next 매핑 경계 설계`
+[x] `$routine API 응답에서 UI props까지: React Next 매핑 경계 설계`
 [ ] `$learn React와 Next.js 앱에서 domain -> mapper -> render를 모든 화면에 강제하면 왜 과설계가 되기 쉬운가?`
 [ ] `$learn Next.js App Router에서 서버 데이터 매핑은 Server Component에서 끝내고 Client Component에는 무엇만 넘겨야 하는가?`
