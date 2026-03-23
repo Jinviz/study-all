@@ -106,9 +106,22 @@
 - React: Sharing State Between Components
 - React: Thinking in React
 
+## 이번 좁히기 결과 (2026-03-24)
+
+- 좁히기 기준: `팀 아키텍처 룰북`, `실무 적용`, `팀 기준 합의`
+- 선택 이유: 폴더 구조 자체보다 리뷰 기준과 예외 규칙을 먼저 합의하려는 목적에 가장 직접 연결된다.
+- 제외 이유: `domain -> mapper -> render` 과설계 주제는 이미 `study/learn/topics/react-domain-mapper-render-과설계`에 정리되어 있어 이번에는 중복을 피했다.
+
+| # | 주제 | 유형 | 실행 명령어 |
+|---|------|------|------------|
+| 1 | 팀 아키텍처 룰북 만들기: 폴더 구조보다 리뷰 기준을 먼저 합의하기 | routine | `$routine React 팀 아키텍처 룰북: 리뷰 기준과 예외 규칙` |
+| 2 | 좋은 폴더 구조보다 더 중요한 팀 합의는 무엇인가? | learn | `$learn React 팀에서 폴더 구조보다 먼저 합의해야 할 아키텍처 기준은 무엇인가?` |
+
 ## 바로 시작하려면
 
 [x] `$routine React 앱 구조의 판단 기준: 상태 소유권/파생 계산/데이터 경계`
 [x] `$routine API 응답에서 UI props까지: React 매핑 경계 설계`
 [ ] `$learn React 앱에서 domain -> mapper -> render를 모든 화면에 강제하면 왜 과설계가 되기 쉬운가?`
 [ ] `$learn React에서 fetch 훅, 데이터 매핑, UI 렌더링 책임은 어떤 기준으로 나눠야 하는가?`
+[x] `$routine React 팀 아키텍처 룰북: 리뷰 기준과 예외 규칙`
+[x] `$learn React 팀에서 폴더 구조보다 먼저 합의해야 할 아키텍처 기준은 무엇인가?`
