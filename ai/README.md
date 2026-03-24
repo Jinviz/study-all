@@ -39,6 +39,9 @@
 - `effective-harnesses-for-long-running-agents.md`
   - 원문: `https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents`
   - 초점: long-running agent용 initializer/coding agent 분리, feature list, progress notes, clean state
+- `harness-design-long-running-apps.md`
+  - 원문: `https://www.anthropic.com/engineering/harness-design-long-running-apps`
+  - 초점: planner/generator/evaluator 3-agent 구조, 디자인 grader, sprint contract, 모델 발전에 따른 harness 단순화
 
 ### 구축 사례 & 실전 가이드
 
@@ -59,6 +62,7 @@
 - eval 체계를 만들고 싶다 -> `demystifying-evals-for-ai-agents.md`
 - 병렬 에이전트 팀이나 task lock 패턴이 궁금하다 -> `building-c-compiler.md`
 - 긴 작업을 여러 세션에 걸쳐 안정적으로 이어가고 싶다 -> `effective-harnesses-for-long-running-agents.md`
+- planner/generator/evaluator 구조로 긴 앱 개발과 QA loop를 설계하고 싶다 -> `harness-design-long-running-apps.md`
 - 실제 프로젝트에 하네스를 적용한 사례를 보고 싶다 -> `harness-case-joseph0926.md`
 - 에이전트 시각화와 환경별 도구 선택이 궁금하다 -> `visualization-in-harness.md`
 - /harness 워크플로우 스킬을 쓰고 싶다 -> `skills/harness/SKILL.md`
