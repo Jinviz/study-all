@@ -1,0 +1,7 @@
+interface:
+  display_name: "Socratic Study"
+  short_description: "연구 문서를 질문 연쇄로 학습하는 소크라테스 세션"
+  default_prompt: "Use $socratic to run a question-only study session on research/react-hooks."
+
+policy:
+  allow_implicit_invocation: false
