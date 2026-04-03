@@ -2,8 +2,6 @@
 
 리서치 기준일: 2026-04-03
 
-이 문서는 [links.md](/Users/kimyounghoon/Downloads/@work/study-all/research/architecture/frontend/links.md)에서 정리한 심화 리서치를 바탕으로, 실제 설계 리뷰에 바로 쓸 수 있는 핵심 원칙과 체크리스트만 다시 압축한 문서다.
-
 ## 핵심 레이어 맵
 
 대규모 프론트엔드에서 재사용성이 높았던 구조는 아래와 같다.
@@ -37,6 +35,7 @@ observability / perf / experimentation
   - 대표 링크: https://relay.dev/docs/v17.0.0/principles-and-architecture/runtime-architecture/
 
 정리:
+
 - screen model보다 domain model이 먼저다
 - feature 폴더보다 public contract 경계가 먼저다
 - identity 없는 데이터는 나중에 반드시 비용을 만든다
@@ -56,6 +55,7 @@ observability / perf / experimentation
   - 대표 링크: https://relay.dev/docs/v17.0.0/principles-and-architecture/runtime-architecture/
 
 정리:
+
 - DTO -> domain -> view props 변환을 분리한다
 - format/normalize/coerce 로직은 UI에서 걷어낸다
 - remote 표현은 host가 직접 검증하고 매핑한다
@@ -78,6 +78,7 @@ observability / perf / experimentation
   - 대표 링크: https://nextjs.org/docs/app/guides/backend-for-frontend
 
 정리:
+
 - component effect에서 데이터 요구를 끌어올린다
 - data-access는 fetch helper가 아니라 contract layer다
 - server state와 client state를 구분한다
@@ -97,6 +98,7 @@ observability / perf / experimentation
   - 대표 링크: https://backstage.io/docs/frontend-system/architecture/plugins/
 
 정리:
+
 - feature는 route와 workflow를 함께 소유한다
 - manifest가 여러 시스템의 single source of truth가 된다
 - UI interaction은 action contract까지 포함해 본다
@@ -119,6 +121,7 @@ observability / perf / experimentation
   - 대표 링크: https://web.dev/articles/rendering-on-the-web
 
 정리:
+
 - render layer는 delivery strategy를 담당한다
 - server/client/edge를 component 단위까지 섞는다
 - bootstrap과 hydration은 application code에서 분리한다
@@ -141,6 +144,7 @@ observability / perf / experimentation
   - 대표 링크: https://storybook.js.org/docs/
 
 정리:
+
 - 컴포넌트보다 token이 먼저다
 - UI 공유는 package 하나가 아니라 층위가 있다
 - 상태 예시와 문서도 아키텍처의 일부다
@@ -160,6 +164,7 @@ observability / perf / experimentation
   - 대표 링크: https://fusionjs.com/docs/core-concepts/universal-framework/
 
 정리:
+
 - shell은 화면 조합만이 아니라 capability 조합도 담당한다
 - plugin은 팀 경계와 설치 단위를 일치시키기 쉽다
 - override도 package ownership 아래 두는 편이 낫다
@@ -179,6 +184,7 @@ observability / perf / experimentation
   - 대표 링크: https://nx.dev/docs/concepts/decisions/project-dependency-rules
 
 정리:
+
 - monorepo는 저장소 통합보다 운영 모델이다
 - 문서 규칙이 아니라 lintable contract가 중요하다
 - shared package에는 승인과 owner가 따라야 한다
@@ -200,6 +206,7 @@ observability / perf / experimentation
   - 대표 링크: https://nx.dev/docs/technologies/module-federation/concepts/micro-frontend-architecture
 
 정리:
+
 - extension은 import 자유보다 boundary control이 먼저다
 - MFE는 last resort에 가깝다
 - host/remote/shared rule 없이는 운영이 금방 무너진다
@@ -220,6 +227,7 @@ observability / perf / experimentation
   - 대표 링크: https://web.dev/articles/rendering-on-the-web
 
 정리:
+
 - page metric만 보면 부족하다
 - route, field, feature까지 내려가야 실제 개선이 가능하다
 - 성능은 아키텍처 선택의 후행 결과가 아니라 제약조건이다

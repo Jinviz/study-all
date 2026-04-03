@@ -1,6 +1,6 @@
 ```md
 sources:
-- /research/architecture/frontend/links.md
+
 - https://shopify.engineering/remixing-admin
 - https://viaduct.airbnb.tech/
 - https://viaduct.airbnb.tech/docs/getting_started/starwars/architecture/schemas/
@@ -13,12 +13,12 @@ sources:
 - https://backstage.io/docs/frontend-system/building-apps/module-federation/
 - https://primer.style/product/primitives/
 - https://rushstack.io/
-date: 2026.04.03
+  date: 2026.04.03
 ```
 
 # 프론트엔드 아키텍처 예시 모음
 
-이 문서는 [links.md](/Users/kimyounghoon/Downloads/@work/study-all/research/architecture/frontend/links.md)를 바탕으로, 대규모 프론트엔드에서 레이어를 실제로 어떻게 자를 수 있는지 예시 중심으로 정리한 문서다. 아래 예시는 특정 회사 코드를 그대로 옮긴 것이 아니라 공통 패턴을 재구성한 synthesis다.
+대규모 프론트엔드에서 레이어를 실제로 어떻게 자를 수 있는지 예시 중심으로 정리한 문서다. 아래 예시는 특정 회사 코드를 그대로 옮긴 것이 아니라 공통 패턴을 재구성한 synthesis다.
 
 ## 1. 전체 레이어 구조 예시
 
@@ -42,6 +42,7 @@ packages/
 ```
 
 의미:
+
 - `domain`: 개체, 식별자, 공개 contract
 - `mapping`: DTO <-> domain <-> view 변환
 - `data-access`: loader, query, cache, client
@@ -90,16 +91,18 @@ export interface Product {
   title: string;
   featuredImageUrl: string | null;
   price: Money;
-  inventoryState: 'in_stock' | 'low_stock' | 'out_of_stock';
+  inventoryState: "in_stock" | "low_stock" | "out_of_stock";
 }
 ```
 
 좋은 신호:
+
 - `id`와 공개 필드가 먼저 정의됨
 - 화면 전용 label/formatting은 없음
 - 같은 Product를 여러 feature가 재정의하지 않음
 
 나쁜 신호:
+
 - `ProductCardData`, `ProductPageData`, `SearchProductData`가 각각 제멋대로 존재
 - API 응답 shape가 그대로 domain type 역할을 함
 
@@ -144,6 +147,7 @@ export function mapProductToCardView(product: Product): ProductCardView {
 ```
 
 핵심:
+
 - API 응답 정리와 UI 표현 준비를 분리
 - format/normalize/coerce를 중앙화
 - remote or extension 입력도 같은 매핑 계층을 거침
@@ -181,6 +185,7 @@ export async function loadProductPage(productId: ProductId) {
 ```
 
 좋은 구조:
+
 - route loader가 필요한 데이터를 한 번에 선언
 - 내부에서 mapper와 client를 사용
 - prefetch와 cache warming 포인트가 분명함
@@ -223,17 +228,18 @@ packages/features/
 
 ```ts
 export const productListRoute = {
-  id: 'products.index',
-  path: '/products',
-  title: 'Products',
-  searchKeywords: ['catalog', 'inventory', 'products'],
-  featureFlag: 'catalog-enabled',
+  id: "products.index",
+  path: "/products",
+  title: "Products",
+  searchKeywords: ["catalog", "inventory", "products"],
+  featureFlag: "catalog-enabled",
   loader: loadProductListRoute,
   action: updateProductListFilters,
 };
 ```
 
 효과:
+
 - navigation, search, AI assistant, analytics가 같은 route metadata를 참조
 - feature ownership이 route와 함께 묶임
 - build 시점 정적 분석이 가능함
@@ -262,11 +268,13 @@ ProductDetailRoute
 ```
 
 좋은 신호:
+
 - critical path와 non-critical path를 나눔
 - hydration이 필요한 부분만 client boundary로 남김
 - component/subtree 단위 캐시 정책이 있음
 
 나쁜 신호:
+
 - 페이지 전체가 무거운 client bundle로 hydrate됨
 - personalized field 하나 때문에 전체 페이지가 no-cache SSR이 됨
 
@@ -298,7 +306,7 @@ token 사용 예시:
   --fg-default: #24292f;
 }
 
-[data-color-mode='dark'] {
+[data-color-mode="dark"] {
   --fg-default: #e6edf3;
 }
 ```
@@ -316,6 +324,7 @@ ProductCard.stories.tsx
 ```
 
 핵심:
+
 - 값 하드코딩보다 token 이름을 사용
 - primitive 위에 component를 쌓음
 - docs와 regression은 story를 기준으로 삼음
@@ -345,20 +354,13 @@ packages/platform/
 ```ts
 // app-shell/app.tsx
 createApp({
-  features: [
-    catalogPlugin,
-    searchPlugin,
-    remoteFeatureLoader,
-  ],
-  apis: [
-    identityApiImpl,
-    analyticsApiImpl,
-    catalogApiImpl,
-  ],
+  features: [catalogPlugin, searchPlugin, remoteFeatureLoader],
+  apis: [identityApiImpl, analyticsApiImpl, catalogApiImpl],
 });
 ```
 
 효과:
+
 - feature 설치 지점이 명확함
 - API 구현을 app 차원에서 교체 가능
 - 조직별 override를 별도 package로 끌어올리기 쉬움
@@ -378,6 +380,7 @@ partner extension
 ```
 
 장점:
+
 - untrusted code 격리
 - host가 표현 계층을 통제
 - framework-neutral extension 가능
@@ -393,10 +396,12 @@ app host
 ```
 
 장점:
+
 - 독립 배포 가능
 - installable feature 구조와 잘 맞음
 
 주의:
+
 - shared dependency policy가 없으면 금방 깨짐
 - cross-app communication을 최소화해야 함
 
@@ -433,6 +438,7 @@ data metric
 ```
 
 좋은 구조:
+
 - 병목을 route, loader, field, feature ownership으로 연결 가능
 - prefetch가 실제로 이득이 있는지 측정 가능
 - INP와 hydration cost를 배포 가드레일로 볼 수 있음
