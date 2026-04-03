@@ -33,3 +33,11 @@ paths:
 ## 정리 단계
 
 - analytics.md + example.md 작성 완료 후 links.md 삭제
+
+## .ref 기반 리서치
+
+사용자가 ".ref/<주제>를 참고하여" 리서치를 요청하면:
+- 수집 단계: WebSearch 대신 `.ref/<주제>/` 내 파일을 Glob/Read로 탐색
+- links.md 형식: `- .ref/<주제>/<경로> — {한 줄 설명}`
+- analytics.md / example.md의 출처: `- 출처: .ref/<주제>/<경로>` (URL 대신 파일 경로)
+- 나머지 워크플로우(발췌→정리)는 동일
