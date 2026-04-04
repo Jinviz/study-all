@@ -1,5 +1,7 @@
 # RSC (React Server Components) — 핵심 분석
 
+리서치 기준일: 2026-04-04
+
 ## 1. Server Components 개요
 
 Server Components는 **번들링 전**, 클라이언트 앱이나 SSR 서버와 별도의 환경에서 렌더되는 컴포넌트다.

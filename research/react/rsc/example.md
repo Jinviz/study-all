@@ -1,5 +1,7 @@
 # RSC (React Server Components) — 예제 모음
 
+리서치 기준일: 2026-04-04
+
 ## 1. Server Component — 빌드 타임 정적 렌더링
 
 라이브러리(marked, sanitize-html)가 클라이언트 번들에 포함되지 않는다.

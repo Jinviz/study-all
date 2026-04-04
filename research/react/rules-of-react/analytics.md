@@ -1,5 +1,7 @@
 # Rules of React — 핵심 분석
 
+리서치 기준일: 2026-04-04
+
 React의 규칙은 가이드라인이 아닌 **규칙**이다. 위반하면 앱에 버그가 생길 가능성이 높다.
 검증 도구: StrictMode + eslint-plugin-react-hooks
 

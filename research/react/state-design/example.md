@@ -1,5 +1,7 @@
 # State 설계 — 예제 모음
 
+리서치 기준일: 2026-04-04
+
 ## 1. 모순 방지 — boolean 쌍을 status enum으로 교체
 
 ```jsx
