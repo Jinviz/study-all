@@ -9,7 +9,7 @@
 Linear, Raycast, Vercel 등이 공유하는 패턴.
 
 ```
-┌────────────────────────────��────────────┐
+┌──────────────────────────────────────────┐
 │  Logo          Nav (3~4개)      CTA     │  ← 최소 네비게이션
 ├─────────────────────────────────────────┤
 │                                         │
@@ -91,7 +91,7 @@ Linear, Raycast, Vercel 등이 공유하는 패턴.
 }
 ```
 
-- Linear은 HSL 대신 LCH를 사용하지만, CSS 토큰 레벨에서��� hex/rgba로 충분.
+- Linear은 HSL 대신 LCH를 사용하지만, CSS 토큰 레벨에서는 hex/rgba로 충분.
 - 출처: https://linear.app/now/how-we-redesigned-the-linear-ui
 
 ---
@@ -379,7 +379,7 @@ const cardStyle = {
    - GitHub: 단일 컬럼 + 아코디언
 
 4. 공통 패턴 추출:
-   - 카테고�� 네비게이션 (사이드바 or 탭)
+   - 카테고리 네비게이션 (사이드바 or 탭)
    - 섹션별 카드 분리
    - 저장 버튼은 페이지 하단 or sticky
    - 위험한 설정(삭제 등)은 맨 아래 + 빨간색

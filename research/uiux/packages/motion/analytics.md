@@ -24,7 +24,7 @@ import * as motion from "motion/react-client"
 
 ---
 
-## 2. 핵심 개념: motion 컴���넌트
+## 2. 핵심 개념: motion 컴포넌트
 
 모든 HTML/SVG 요소에 `motion.` 접두사를 붙이면 애니메이션 props 사용 가능.
 
@@ -64,7 +64,7 @@ import * as motion from "motion/react-client"
 | **Tween** | 시간 기반 | `duration`(기본 0.3s), `ease`(easeIn/Out/InOut, cubic bezier 등), `times`(keyframe 위치) |
 | **Spring (physics)** | 물리 기반 | `stiffness`(기본 1), `damping`(기본 10, 0=무한 진동), `mass`(기본 1), `velocity`, `restSpeed`/`restDelta` |
 | **Spring (duration)** | 기간 기반 스프링 | `bounce`(0~1, 기본 0.25), `visualDuration` |
-| **Inertia** | 관성/감속 | `power`(기본 0.8), `timeConstant`(���본 700ms), `min`/`max`, `modifyTarget` |
+| **Inertia** | 관성/감속 | `power`(기본 0.8), `timeConstant`(기본 700ms), `min`/`max`, `modifyTarget` |
 
 ### 3-2. Orchestration
 
@@ -175,7 +175,7 @@ const parent = {
 
 CSS `transform`으로 위치/크기 변화를 애니메이션. width/height 직접 변경이 아니므로 layout recalculation 회피.
 
-### ��심 props
+### 핵심 props
 
 | Prop | 용도 |
 |---|---|
@@ -212,7 +212,7 @@ transition={{
 
 ### 트러블슈팅
 
-| 문제 | 해��� |
+| 문제 | 해결 |
 |---|---|
 | 애니메이션 안 됨 | `display: inline` 확인, re-render 확인 |
 | 콘텐츠 늘어남 | 자식에 `layout` 추가 |
@@ -228,7 +228,7 @@ transition={{
 | 다중 동시 애니메이션 | 단순 크로스페이드에 적합 |
 | 상대 딜레이, 스크롤 보정 지원 | - |
 
-- 출���: https://motion.dev/docs/react-layout-animations
+- 출처: https://motion.dev/docs/react-layout-animations
 
 ---
 
@@ -240,7 +240,7 @@ React에서 언마운트 시 DOM에서 바로 제거되지만, AnimatePresence�
 
 | Mode | 동작 |
 |---|---|
-| `"sync"` (기본) | 입/출 동시 진��� |
+| `"sync"` (기본) | 입/출 동시 진행 |
 | `"wait"` | 퇴장 완료 후 입장 시작 |
 | `"popLayout"` | 퇴장 요소를 레이아웃에서 pop, 나머지 즉시 리플로우 |
 

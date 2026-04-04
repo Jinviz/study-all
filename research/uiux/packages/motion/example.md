@@ -252,7 +252,7 @@ function ReadingProgress() {
 
 - `scrollYProgress` (0~1)를 `scaleX`에 직접 바인딩.
 - ScrollTimeline → 하드웨어 가속.
-- 출��: https://motion.dev/docs/react-scroll-animations
+- 출처: https://motion.dev/docs/react-scroll-animations
 
 ---
 
@@ -277,7 +277,7 @@ function ParallaxSection() {
         src="/bg.jpg"
         style={{ y, position: "absolute", inset: 0 }}
       />
-      {/* ��텐츠: 뷰포트 진입 시 페이드인 */}
+      {/* 콘텐츠: 뷰포트 진입 시 페이드인 */}
       <motion.div
         initial={{ opacity: 0, y: 40 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -293,7 +293,7 @@ function ParallaxSection() {
 
 - `useScroll({ target })` → 특정 요소의 스크롤 진행률 추적.
 - `useTransform`으로 진행률을 y 이동 값으로 매핑.
-- `viewport={{ once: true }}` → 최초 1회만 트리��.
+- `viewport={{ once: true }}` → 최초 1회만 트리거.
 - 출처: https://motion.dev/docs/react-scroll-animations
 
 ---
@@ -346,7 +346,7 @@ function CursorFollower() {
 
 - `useMotionValue` → `useSpring` → DOM. React 렌더 사이클 완전 우회.
 - `useTransform`에 여러 MotionValue 조합 가능.
-- 출��: https://motion.dev/docs/react-motion-value
+- 출처: https://motion.dev/docs/react-motion-value
 
 ---
 

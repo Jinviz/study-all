@@ -42,7 +42,7 @@ cats.createCat({ weight: 5, name: "Mittens" });
 ## 3. 콜백 Do's and Don'ts
 
 ```ts
-// WRONG — 반��� 타입 any
+// WRONG — 반환 타입 any
 function fn(x: () => any) { x(); }
 
 // OK — 반환 타입 void
@@ -86,7 +86,7 @@ TS는 첫 번째 매칭 오버로드를 선택. 구체적 → 일반적 순서 �
 
 - 출처: .ref/typescript/declaration-files/Do's and Don'ts.md
 
-## 5. 오���로드 → union/optional 통합
+## 5. 오버로드 → union/optional 통합
 
 ```ts
 // WRONG — 끝 파라미터만 다른 오버로드 (반환 타입 동일)
@@ -134,11 +134,11 @@ optional/union으로 통합하면 "pass-through" 호출과 strict null checking�
 }
 ```
 
-`"types"` 필드로 .d.ts 경로 지정. 타입 의존��은 `dependencies`에 (devDependencies 아님).
+`"types"` 필드로 .d.ts 경로 지정. 타입 의존성은 `dependencies`에 (devDependencies 아님).
 
 - 출처: .ref/typescript/declaration-files/Publishing.md
 
-## 7. typesVersions �� TS 버전별 타입
+## 7. typesVersions — TS 버전별 타입
 
 ```json
 {
@@ -170,7 +170,7 @@ TS 3.2+는 `ts3.2/` 디렉토리, 3.1+는 `ts3.1/`, 그 외는 `./index.d.ts`. �
 }
 ```
 
-`extends`로 런타임별 base config 상속. 프로젝트 고유 옵션��� 오버라이드.
+`extends`로 런타임별 base config 상속. 프로젝트 고유 옵션만 오버라이드.
 
 - 출처: .ref/typescript/project-config/tsconfig.json.md
 

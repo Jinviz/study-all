@@ -63,7 +63,7 @@ type Age = typeof MyArray[number]["age"];
 // number
 ```
 
-`typeof`로 값의 타입을 가져온 뒤 `[number]`��� 원소 타입 추출. 배열 리터럴에서 타입 파생 시 유용.
+`typeof`로 값의 타입을 가져온 뒤 `[number]`로 원소 타입 추출. 배열 리터럴에서 타입 파생 시 유용.
 
 - 출처: .ref/typescript/handbook-v2/Type Manipulation/Indexed Access Types.md
 

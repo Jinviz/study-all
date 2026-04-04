@@ -16,7 +16,7 @@
 
 ## 3. Indexed Access Types
 
-- `Type["key"]`로 특정 프���퍼티의 타입을 조회: `Person["age"]` → `number`.
+- `Type["key"]`로 특정 프로퍼티의 타입을 조회: `Person["age"]` → `number`.
 - 인덱싱 타입 자체가 타입이므로 **union, keyof, 다른 타입** 모두 사용 가능:
   - `Person["age" | "name"]` → `number | string`
   - `Person[keyof Person]` → `number | string | boolean`
@@ -60,7 +60,7 @@
 
 ### 패턴 매칭과 추론
 - template literal + 제네릭으로 이벤트 이름에서 프로퍼티 이름 추론:
-  - `on(eventName: \`${Key}Changed\`, callback: (newValue: Type[Key]) => void)` — `"firstNameChanged"`에서 `Key`를 `"firstName"`으로 추론, `Type[Key]`로 콜백 인자 타입 결���.
+  - `on(eventName: \`${Key}Changed\`, callback: (newValue: Type[Key]) => void)` — `"firstNameChanged"`에서 `Key`를 `"firstName"`으로 추론, `Type[Key]`로 콜백 인자 타입 결정.
 - 문자열을 분해하고 재구성하는 다양한 패턴 가능.
   - 출처: .ref/typescript/handbook-v2/Type Manipulation/Template Literal Types.md
 

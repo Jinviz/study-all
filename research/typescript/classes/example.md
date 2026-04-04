@@ -15,7 +15,7 @@ class Point {
 }
 ```
 
-생성자에는 type parameter와 반환 타입 어노테이션을 ���용할 수 없다.
+생성자에는 type parameter와 반환 타입 어노테이션을 적용할 수 없다.
 
 - 출처: .ref/typescript/handbook-v2/Classes.md
 
@@ -42,7 +42,7 @@ class Thing {
 
 setter는 다양한 타입을 수용하고, getter는 정규화된 타입을 반환.
 
-- 출��: .ref/typescript/handbook-v2/Classes.md
+- 출처: .ref/typescript/handbook-v2/Classes.md
 
 ## 3. implements는 타입을 변경하지 않는다
 
