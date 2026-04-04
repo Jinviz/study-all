@@ -1,0 +1,10 @@
+interface:
+  display_name: "Sample Kickoff"
+  short_description: "Open a new sample atom/case contract from selected research docs"
+  default_prompt: "$sample-kickoff research/react/actions-and-forms feedback-inbox"
+
+policy:
+  allow_implicit_invocation: true
+
+dependencies:
+  tools: []

@@ -1,0 +1,10 @@
+interface:
+  display_name: "<Display Name>"
+  short_description: "<What this skill does in the UI>"
+  default_prompt: "$<skill-name> <task>"
+
+policy:
+  allow_implicit_invocation: true
+
+dependencies:
+  tools: []
