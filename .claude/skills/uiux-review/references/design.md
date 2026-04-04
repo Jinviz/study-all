@@ -1,6 +1,6 @@
 # Design Review Checklist
 
-research/uiux/design/, research/uiux/packages/tailwindcss/ 에서 추출한 리뷰 기준.
+research/uiux/design/, research/uiux/packages/tailwindcss/, research/uiux/ai/ 에서 추출한 리뷰 기준.
 
 ## Table of Contents
 
@@ -10,6 +10,13 @@ research/uiux/design/, research/uiux/packages/tailwindcss/ 에서 추출한 리�
 4. [타이포그래피](#타이포그래피)
 5. [간격 & 레이아웃](#간격--레이아웃)
 6. [Tailwind 패턴](#tailwind-패턴)
+7. [레퍼런스 사이트](#레퍼런스-사이트)
+8. [제품 레퍼런스 (티어별)](#제품-레퍼런스-티어별)
+9. [Linear 스타일 분석](#linear-스타일-분석)
+10. [DESIGN.md (AI 코딩 에이전트용)](#designmd-ai-코딩-에이전트용)
+11. [에이전시 & 개인 포트폴리오](#에이전시--개인-포트폴리오)
+12. [상황별 레퍼런스 가이드](#상황별-레퍼런스-가이드)
+13. [AI 디자인 운영 원칙](#ai-디자인-운영-원칙)
 
 ---
 
@@ -82,3 +89,200 @@ research/uiux/design/, research/uiux/packages/tailwindcss/ 에서 추출한 리�
 
 - **커스터마이징 우선순위 미준수** — `@theme` 토큰 정의 없이 arbitrary value `[13px]`를 반복 사용. → `@theme`에 토큰 등록 후 유틸리티로 사용.
 - **@source 미설정** — 모노레포에서 다른 패키지의 클래스가 빌드에 포함되지 않음. → `@source "../packages/**/*.tsx"` 설정.
+
+---
+
+## 레퍼런스 사이트
+
+### UX 리서치용 (실제 프로덕션 앱)
+
+| 사이트 | 특징 | 쓰는 시점 |
+|---|---|---|
+| Mobbin | 실제 앱 스크린샷, 플로우별 분류 | "회원가입 플로우 어떻게 짜지?" |
+| SaaSFrame | SaaS 웹사이트 + 인앱 UI | "대시보드 레이아웃 레퍼런스" |
+| SaaS Interface | SaaS 앱 내부 UI/UX 패턴 | "설정 페이지 패턴 비교" |
+| SaaSUI | SaaS UI 디자인 패턴 라이브러리 | "테이블/필터 패턴 비교" |
+
+### 비주얼 인스피레이션용 (크리에이티브)
+
+| 사이트 | 특징 | 쓰는 시점 |
+|---|---|---|
+| Godly | 1000+ 핸드큐레이션, 애니메이션 프리뷰, 카테고리 필터 | "와우 팩터 있는 랜딩 만들 때" |
+| Awwwards | 심사 기반 어워드 (디자인/개발/콘텐츠/사용성) | "업계 최고 수준 벤치마킹" |
+| Dribbble | 디자이너 커뮤니티, UI 컨셉/트렌드 | "특정 UI 요소 시각적 변형 탐색" |
+| Land-Book | 랜딩페이지 특화 큐레이션 | "랜딩 페이지 레이아웃 비교" |
+
+### 사용 전략
+
+```
+1. 기능 설계 단계 -> Mobbin / SaaSFrame (실사례 플로우)
+2. 시각 방향 결정 -> Godly / Awwwards (비주얼 무드)
+3. 컴포넌트 디테일 -> Dribbble / SaaSUI (특정 UI 요소)
+```
+
+---
+
+## 제품 레퍼런스 (티어별)
+
+### Tier 1: "디자인이 곧 브랜드" -- 제품 전체가 레퍼런스
+
+| 제품 | 왜 참고할 만한가 | 핵심 포인트 |
+|---|---|---|
+| **Linear** | SaaS 다크모드의 표준. 모든 요소가 정밀 캘리브레이션 | LCH 컬러, Inter Display, 순차 레이아웃, 절제된 액센트 |
+| **Stripe** | 문서/대시보드/랜딩 모두 일관된 최고 수준 | 그라디언트 애니메이션, 타이포 위계, 코드 예시 통합 |
+| **Vercel** | 개발자 도구 미니멀리즘의 정점 | Geist 디자인 시스템, 검정/흰색 + 모노, 성능=미학 |
+| **Apple** | 제품 페이지 스크롤 스토리텔링의 교과서 | 풀스크린 히어로, 스크롤 연동 애니메이션, 여백 활용 |
+| **Raycast** | 개발자 도구인데 감성적. 랜딩이 브랜드 매니페스토 | 그라디언트 오버레이, 모션 큐, 미니멀 카피 |
+
+### Tier 2: "특정 영역에서 최고" -- 해당 기능 설계 시 필수 참고
+
+| 제품 | 강점 영역 | 핵심 포인트 |
+|---|---|---|
+| **Notion** | 콘텐츠 중심 UI, 블록 에디터, 미니멀 | 여백이 곧 디자인, 텍스트 위계, 커스터마이징 |
+| **Figma** | 복잡한 도구의 직관적 UI, 협업 | 컨텍스트 메뉴, 패널 레이아웃, 실시간 커서 |
+| **Arc Browser** | 레트로-퓨처리스틱, 대담한 색감 | 사이드바 내비게이션, 컬러 시스템, 브랜드=커뮤니티 |
+| **Superhuman** | 이메일 클라이언트인데 럭셔리 | 키보드 퍼스트, 속도=미학, 스플릿 뷰 |
+| **Loom** | 비디오 UI, 공유 경험 | 비디오 플레이어 오버레이, 트림 UI |
+| **Spotify** | 음악 UI, 색상 추출, 카드 레이아웃 | 앨범 아트 기반 다이나믹 컬러, 수평 스크롤 |
+
+### Tier 3: "디자인 시스템이 레퍼런스" -- 시스템적으로 배울 것
+
+| 시스템 | 제공자 | 특징 |
+|---|---|---|
+| **Material Design 3** | Google | 가장 포괄적, Figma 킷 공식 제공, 토큰 기반 |
+| **Human Interface Guidelines** | Apple | iOS/macOS 네이티브 표준, Liquid Glass (iOS 26) |
+| **Fluent 2** | Microsoft | 크로스 플랫폼 React 컴포넌트 |
+| **Geist** | Vercel | 미니멀 개발자 도구 미학 |
+| **Radix UI** | WorkOS | 비스타일 프리미티브, Linear/Vercel 등이 사용 |
+
+---
+
+## Linear 스타일 분석
+
+Linear의 디자인이 하나의 장르가 됨. Stripe, Raycast, Vercel, GitHub 등이 유사한 방향.
+
+### 핵심 특성
+
+| 요소 | 상세 |
+|---|---|
+| **레이아웃** | 일직선 순차 흐름, 지그재그 없음, 한 방향 스캔 |
+| **컬러** | 다크모드 기본, 모노크롬 + 극소수 액센트, LCH 컬러 스페이스 |
+| **타이포** | 볼드/대형 헤딩 (Inter Display 등), 크리에이티브 폰트 선택 |
+| **간격** | 넉넉한 여백, CTA/네비 최소화 |
+| **이펙트** | 글래스모피즘, 미묘한 그림자, 그라디언트 메시 |
+| **모션** | 절제된 마이크로인터랙션, 의미 있는 전환만 |
+
+### 왜 효과적인가
+
+- **인지 부하 감소**: 단일 방향 스캔 + 최소 선택지
+- **전환율 향상**: 낮은 마찰, 효율적 흐름
+- **접근성 자연 충족**: 높은 대비, 깔끔한 위계
+- **기술적 성능**: 시각 복잡성 낮음 -> 빠른 로딩
+
+### 기술적 디테일
+
+- **컬러 시스템**: HSL 대신 LCH 사용 -> 지각적 균일 (같은 밝기가 실제로 같아 보임)
+- **테마 생성**: 배경/텍스트/액센트 3색만 설정 -> 보더/엘리베이션 색상 자동 생성
+- **타이포**: 헤딩=Inter Display, 본문=Inter
+- **Geist 디자인 시스템**: Vercel의 미니멀 개발자 도구 미학
+
+---
+
+## DESIGN.md (AI 코딩 에이전트용)
+
+프로젝트에 `DESIGN.md`를 넣으면 AI 코딩 에이전트(Claude Code, Cursor 등)가 읽고 일관된 UI 생성.
+
+### 9 섹션 구조
+
+| 섹션 | 내용 |
+|---|---|
+| 1. Visual Theme & Atmosphere | 무드, 밀도, 디자인 철학 |
+| 2. Color Palette & Roles | 시맨틱 네이밍, hex 값, 기능별 역할 |
+| 3. Typography Rules | 폰트 패밀리, 위계 테이블 |
+| 4. Component Stylings | 버튼, 카드, 인풋, 네비게이션 + 상태 |
+| 5. Layout Principles | 간격 스케일, 그리드, 여백 철학 |
+| 6. Depth & Elevation | 그림자 시스템, 서피스 위계 |
+| 7. Do's and Don'ts | 디자인 가드레일, 안티패턴 |
+| 8. Responsive Behavior | 브레이크포인트, 터치 타겟, 접힘 전략 |
+| 9. Agent Prompt Guide | 색상 레퍼런스, 바로 사용할 프롬프트 |
+
+### 사용 가능 브랜드 (50+)
+
+- **DevTool**: Linear, Vercel, Cursor, Raycast, Supabase, Sentry, Resend, Warp
+- **SaaS**: Notion, Figma, Stripe, Intercom, Airtable, Cal.com, Zapier
+- **Enterprise**: Apple, Spotify, Airbnb, Uber, BMW, NVIDIA, SpaceX
+- **AI**: Claude, OpenAI(xAI), Replicate, ElevenLabs, Mistral AI
+
+---
+
+## 에이전시 & 개인 포트폴리오
+
+### 주목할 에이전시
+
+| 에이전시 | 특징 | 포트폴리오 클라이언트 |
+|---|---|---|
+| **Ramotion** | 디자인 시스템 + 브랜딩 | Mozilla, Salesforce, Adobe, Netflix |
+| **Clay** | 풀서비스 디지털 에이전시 | 스타트업~엔터프라이즈 |
+| **Basement Studio** | 실험적/몰입형 웹사이트 | Three.js/WebGL 중심 |
+
+### 주목할 개인
+
+| 이름 | 역할 | 왜 주목 |
+|---|---|---|
+| **Rauno Freiberg** | Design Engineer @ Vercel | "코드로 그리는" 인터랙션, 극도의 디테일 폴리시 |
+| **Bruno Simon** | Creative Developer | 3D/WebGL 포트폴리오 |
+
+---
+
+## 상황별 레퍼런스 가이드
+
+| 만드는 것 | 1순위 레퍼런스 | 2순위 |
+|---|---|---|
+| **SaaS 대시보드** | Linear, Notion, Figma | SaaSFrame, SaaSUI |
+| **개발자 도구** | Vercel, Raycast, Cursor | Stripe Docs |
+| **랜딩 페이지** | Apple 제품 페이지, Stripe 홈 | Godly, Land-Book |
+| **모바일 앱** | Mobbin (실사례) | Apple HIG, Material 3 |
+| **이커머스** | Shopify, Airbnb | Awwwards E-commerce |
+| **마케팅 사이트** | Arc Browser, Loom | Awwwards SOTD |
+| **실험적/3D** | Bruno Simon, Basement Studio | Awwwards, Godly |
+| **AI 제품** | Claude, ElevenLabs, Replicate | awesome-design-md AI 카테고리 |
+
+---
+
+## AI 디자인 운영 원칙
+
+### 공통 공식
+
+좋은 결과 = 디자인 시스템 + 시각 레퍼런스 + 기존 코드 패턴 + 명시적 검증
+
+### 레퍼런스 제공 순서
+
+1. 기존 코드/디자인 시스템 (기존 앱 수정 시 가장 먼저)
+2. Figma나 구조화된 디자인 데이터 (스크린샷보다 강한 레퍼런스)
+3. 스크린샷과 무드보드 (빠른 프로토타입/방향 탐색)
+4. 다중 이미지 세트 (구조 1장 + 스타일 1장 + 디테일 1장)
+
+### "스크린샷만 주면 부족한 이유" 4요소 체크리스트
+
+스크린샷만으로는 부족하다. 아래 4가지가 함께 있어야 한다:
+- **visual**: 스크린샷, 무드보드, Figma frame
+- **structure**: 기존 파일, 디자인 시스템, 컴포넌트 경로
+- **behavior**: hover, loading, empty, validation, keyboard
+- **validation**: 어떤 화면이 되면 성공인지, 무엇을 비교할지
+
+### 안티패턴 체크리스트 (OpenAI 기반)
+
+"AI스러운 디자인"은 모델 문제가 아니라 입력 문제인 경우가 많다:
+- [ ] 첫 화면에 카드, KPI, 배지, 보조 정보가 동시에 몰려 있다 (dashboard-card mosaics)
+- [ ] 모든 영역에 두꺼운 보더 적용 (thick borders on every region)
+- [ ] 정보 구조보다 gradient/glass/glow가 먼저 눈에 들어온다 (decorative gradients)
+- [ ] 여러 개의 경쟁하는 액센트 컬러 사용 (multiple competing accent colors)
+- [ ] 장식 아이콘이 많지만 스캔 속도는 빨라지지 않는다 (ornamental icons)
+- [ ] 브랜드 고유성보다 헤드라인/장식이 더 강하다
+- [ ] 제품 UI인데 홈페이지 히어로 카피처럼 말한다
+
+### 스크린샷 준비 규칙
+
+- 스크린샷은 하나만 던지기보다 역할을 나눠 붙이는 것이 좋다
+- 작은 텍스트/상태 배지가 중요한 UI는 원본 해상도 유지
+- "무엇을 베끼고, 무엇을 바꾸고, 무엇은 절대 건드리지 말아야 하는지" 분리

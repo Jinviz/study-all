@@ -6,7 +6,7 @@ allowed-tools: Read, Glob, Grep, Write, Edit, Bash, Agent
 
 # Test Strategy — research 기반 테스트 설계·작성
 
-research/test/에 축적된 원칙과 도구별 패턴을 적용하여 테스트를 설계하고 작성한다. "무엇을 어떤 레벨에서 어떻게 테스트할지"를 research 기준으로 판단한다.
+research/test/에 축적된 원칙과 도구별 패턴을 적용하여 테스트를 설계하고 작성한다 (research-guided). reference에 규칙이 있는 영역은 반드시 reference를 따른다. reference가 다루지 않는 영역(예: 접근성 테스트 도구, CI 환경 설정, 특정 라이브러리 고유 API)은 일반 지식으로 보충하되, reference 규칙과 충돌하지 않아야 한다.
 
 ## When To Use
 
@@ -14,6 +14,10 @@ research/test/에 축적된 원칙과 도구별 패턴을 적용하여 테스트
 - 테스트 파일을 새로 작성하거나 기존 테스트를 개선할 때
 - mock 전략(MSW 핸들러, vitest mock)을 설계할 때
 - e2e 테스트(Playwright)를 작성할 때
+
+## 디버그 모드
+
+`--debug` 인자 또는 요청에 "디버그 모드"가 포함되면 활성화된다. 상세 규칙은 `references/debug-mode.md` 참조.
 
 ## When Not To Use
 
@@ -39,8 +43,10 @@ research/test/에 축적된 원칙과 도구별 패턴을 적용하여 테스트
 | 테스트 전략, 레벨 선택, mock 설계, 포트폴리오 | `references/strategy.md` |
 | vitest, unit 테스트, component 테스트, msw 핸들러 | `references/vitest.md` |
 | e2e, playwright, 브라우저 테스트, 인증 플로우 | `references/playwright.md` |
+| `--debug`, 디버그 모드 | `references/debug-mode.md` |
 
 전략 판단이 필요하면 항상 `strategy.md`를 먼저 읽는다. 도구 선택은 전략 판단 후에.
+디버그 모드 활성 시 `references/debug-mode.md`를 반드시 읽는다 (다른 reference와 함께).
 
 ### 3. 전략 설계
 
@@ -69,12 +75,19 @@ reference의 판단 기준으로 테스트 전략을 결정한다:
 reference 패턴을 적용하여 테스트 파일을 작성한다.
 
 작성 원칙:
+- reference에 규칙이 있으면 반드시 따른다 (DO 적용, DON'T 위반 금지)
+- **reference 밖 영역** (접근성 테스트 도구, CI 설정, 특정 라이브러리 고유 API 등 reference가 다루지 않는 기술): 일반 지식으로 보충한다. 단, reference 규칙과 충돌하면 reference가 이긴다. 적용 패턴 섹션에 "일반 지식" 출처를 명시한다
 - 관찰 가능한 사용자 행동을 테스트한다 (구현 세부사항 X)
 - 시맨틱 셀렉터 우선: `getByRole` > `getByLabelText` > `getByTestId` > CSS
 - 조건부 대기 사용 (sleep/timeout 금지)
 - 좁은 assertion — 하나의 불변식에 집중
 - 각 테스트는 독립 실행 가능 (`it.only`로 통과)
 - MSW는 baseline 핸들러 + per-test override 패턴
+
+#### 패턴 추적 주석 (디버그 모드 전용)
+
+디버그 모드가 활성화된 경우에만 적용한다. 비활성 시 건너뛴다.
+주석 형식·밀도·파일 타입별 문법은 `references/debug-mode.md` 참조.
 
 ### 5. 검증 실행
 
@@ -94,7 +107,19 @@ reference 패턴을 적용하여 테스트 파일을 작성한다.
 
 ### 6. 패턴 점검
 
-검증 통과 후, 적용한 reference 패턴을 기록한다.
+검증 통과 후, 적용한 reference 패턴을 기록한다:
+- 어떤 패턴을 적용했는가 (reference 출처 명시)
+- 위반한 DON'T가 없는가
+- 판단 근거가 research에 있는가
+
+디버그 모드에서는 `// @pattern` 주석이 인라인에 남아 있으므로, 주석과 대조하며 점검한다. 상세 점검 기준은 `references/debug-mode.md` 참조.
+
+점검 결과를 변경 요약에 포함한다.
+
+### 7. 마무리 정리 (디버그 모드 전용)
+
+디버그 모드가 비활성이면 이 단계를 건너뛴다.
+검증과 패턴 점검 통과 후, 추적 주석을 제거한다. 절차는 `references/debug-mode.md` 참조.
 
 ## Output Format
 
@@ -121,3 +146,4 @@ reference 패턴을 적용하여 테스트 파일을 작성한다.
 - 같은 리스크를 두 레벨에서 중복 테스트하지 않는다. 낮은 레벨에서 충분하면 높은 레벨에서 빼라.
 - reference 파일은 research/test/ analytics.md의 압축본이다. 원본이 필요하면 research/ 경로를 직접 읽는다.
 - 사용자가 reference 패턴과 다른 방향을 명시하면 사용자 지시를 따르되, 차이점을 알린다.
+- reference 밖 영역에서 일반 지식을 사용한 경우, 적용 패턴 섹션에 "[일반 지식]" 출처로 표기한다.

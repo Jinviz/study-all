@@ -22,6 +22,10 @@ research/에 축적된 패턴을 실제 코드에 적용한다 (research-guided)
 - UI/UX 디자인 점검만 요청할 때 → `uiux-review`
 - research 내용을 설명하거나 학습할 때 → `socratic`
 
+## 디버그 모드
+
+`--debug` 인자 또는 요청에 "디버그 모드"가 포함되면 활성화된다. 상세 규칙은 `references/debug-mode.md` 참조.
+
 ## Workflow
 
 ### 1. 요구사항 파악
@@ -41,8 +45,10 @@ research/에 축적된 패턴을 실제 코드에 적용한다 (research-guided)
 | 쿼리, 뮤테이션, 캐시, staleTime, 페이지네이션 | `references/react-query.md` |
 | 타입, 제네릭, 인터페이스, narrowing | `references/typescript.md` |
 | 라우트, 레이어, 도메인 모델, 플러그인 | `references/architecture.md` |
+| `--debug`, 디버그 모드 | `references/debug-mode.md` |
 
 복수 도메인이 겹치면 모두 읽는다 (예: "React Query 훅을 타입 안전하게" → react-query + typescript).
+디버그 모드 활성 시 `references/debug-mode.md`를 반드시 읽는다 (다른 reference와 함께).
 
 ### 3. 코드 작성
 
@@ -64,6 +70,11 @@ reference에서 읽은 패턴을 적용하여 코드를 작성한다.
 | form 제출 + 캐시 무효화 둘 다 필요함 | Server Function에서 mutation 실행 후, 클라이언트에서 `invalidateQueries` |
 
 모호하면 사용자에게 어느 쪽인지 질문한다. 추론으로 건너뛰지 않는다.
+
+#### 패턴 추적 주석 (디버그 모드 전용)
+
+디버그 모드가 활성화된 경우에만 적용한다. 비활성 시 건너뛴다.
+주석 형식·밀도·파일 타입별 문법은 `references/debug-mode.md` 참조.
 
 ### 4. 검증 실행
 
@@ -88,7 +99,14 @@ reference에서 읽은 패턴을 적용하여 코드를 작성한다.
 - 위반한 DON'T가 없는가
 - 판단 근거가 research에 있는가
 
+디버그 모드에서는 `// @pattern` 주석이 인라인에 남아 있으므로, 주석과 대조하며 점검한다. 상세 점검 기준은 `references/debug-mode.md` 참조.
+
 점검 결과를 변경 요약에 포함한다.
+
+### 6. 마무리 정리 (디버그 모드 전용)
+
+디버그 모드가 비활성이면 이 단계를 건너뛴다.
+검증과 패턴 점검 통과 후, 추적 주석을 제거한다. 절차는 `references/debug-mode.md` 참조.
 
 ## Output Format
 
