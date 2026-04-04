@@ -5,16 +5,13 @@
 - 이 파일을 먼저 읽고 저장소 공통 규칙을 확인한다.
 - research 작업을 할 때는 source를 수집하거나 정리하기 전에 `research/AGENTS.md`를 먼저 읽는다.
 - study 작업은 Codex용 워크플로가 아직 정리되지 않았으므로, 현재는 `.claude/skills/socratic/SKILL.md`를 참고 자산으로 본다.
-- sample 작업을 할 때는 `sample/AGENTS.md`와 가장 가까운 `sample/**/AGENTS.md`를 먼저 읽는다.
 - `.ref/`는 공식 문서와 수동 수집 자료를 두는 로컬 참고 저장소다. git으로 추적되거나 완전한 자료라고 가정하지 않는다.
-- 앞으로 `sample/` 영역을 다루게 되면, 가장 가까운 research 또는 study 결과물을 입력 맥락으로 삼고, 범위가 불명확하면 먼저 확인한다.
 
 ## 저장소 지도
 
 - `research/`는 source를 수집하고, 그 핵심을 `analytics.md`, `example.md` 같은 문서로 정리하는 축이다.
 - `study/`는 학습 워크플로 축이다. 이 저장소에서는 아직 Codex 기준 문서가 완전히 정리되지 않았다.
 - `.ref/`는 수동으로 모은 공식 문서와 참고 자료를 두는 git-ignore 디렉터리다.
-- `sample/`은 research를 구현 검증과 skill 실험으로 되돌려 검증하는 영역이다.
 
 ## 작업 규칙
 
