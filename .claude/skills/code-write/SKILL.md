@@ -45,6 +45,8 @@ research/에 축적된 패턴을 실제 코드에 적용한다 (research-guided)
 | 쿼리, 뮤테이션, 캐시, staleTime, 페이지네이션 | `references/react-query.md` |
 | 타입, 제네릭, 인터페이스, narrowing | `references/typescript.md` |
 | 라우트, 레이어, 도메인 모델, 플러그인 | `references/architecture.md` |
+| 스키마, 검증, z.object, z.string, zod, parse | `references/zod.md` |
+| vite, vite.config, build, dev server, HMR, plugin | `references/vite.md` |
 | `--debug`, 디버그 모드 | `references/debug-mode.md` |
 
 복수 도메인이 겹치면 모두 읽는다 (예: "React Query 훅을 타입 안전하게" → react-query + typescript).

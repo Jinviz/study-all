@@ -54,6 +54,8 @@ allowed-tools: Read, Glob, Grep, Agent, Bash(gh *)
 | useQuery, useMutation, queryKey, cache, staleTime | `references/react-query.md` |
 | 타입 선언, 제네릭, interface, narrowing, 타입 단언 | `references/typescript.md` |
 | 레이어 구조, 도메인 모델, feature 단위, loader | `references/architecture.md` |
+| z.object, z.string, z.enum, zod, parse, safeParse, schema 검증 | `references/zod.md` |
+| vite.config, build, dev server, HMR, plugin, optimizeDeps, SSR | `references/vite.md` |
 
 복수 도메인이 관련되면 모두 읽는다.
 

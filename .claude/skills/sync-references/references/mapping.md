@@ -22,6 +22,10 @@ research/{topic}/{subtopic}/analytics.md
 | `research/typescript/` | code-review | `references/typescript.md` | 체크리스트 |
 | `research/architecture/` | code-write | `references/architecture.md` | DO/DON'T |
 | `research/architecture/` | code-review | `references/architecture.md` | 체크리스트 |
+| `research/zod/` | code-write | `references/zod.md` | DO/DON'T |
+| `research/zod/` | code-review | `references/zod.md` | 체크리스트 |
+| `research/vite/` | code-write | `references/vite.md` | DO/DON'T |
+| `research/vite/` | code-review | `references/vite.md` | 체크리스트 |
 | `research/test/` | test-strategy | `references/strategy.md` | 전략 가이드 |
 | `research/test/` | test-strategy | `references/vitest.md` | 도구 패턴 |
 | `research/test/` | test-strategy | `references/playwright.md` | 도구 패턴 |
