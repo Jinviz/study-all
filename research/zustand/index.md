@@ -10,17 +10,17 @@
 
 | # | 주제 | 예상 디렉터리 | 범위 | 상태 |
 | --- | --- | --- | --- | --- |
-| 1 | State Model & Tradeoffs | `state-model` | introduction, comparison, providerless module state, Redux/Jotai/Recoil/Valtio 대비 포지셔닝 | 미착수 |
-| 2 | Store Creation & Core APIs | `core-apis` | `create`, bound store, selector contract, `setState`/`getState`/`getInitialState`/`subscribe`, `replace` semantics | 미착수 |
-| 3 | State Updates & Immutable Semantics | `state-updates` | updating-state, shallow merge, primitives/objects/arrays, `Map`/`Set`, no-store-actions 패턴 | 미착수 |
-| 4 | Selectors, Equality & Render Optimization | `selectors-rendering` | `useShallow`, `shallow`, `createWithEqualityFn`, `useStoreWithEqualityFn`, stable selector outputs, rerender 제어 | 미착수 |
-| 5 | Vanilla Stores & External Integration | `vanilla-integration` | `createStore`, `useStore`, `subscribeWithSelector`, React 밖 read/subscribe, URL hash·외부 이벤트 연동 | 미착수 |
-| 6 | Store Composition & Boundaries | `store-architecture` | slices pattern, `combine`, flux-inspired practice, tic-tac-toe 튜토리얼, store boundary 설계 | 미착수 |
-| 7 | Middleware Stack | `middlewares` | `devtools`, `immer`, `redux`, third-party libraries, mutator composition, 도구 선택 기준 | 미착수 |
-| 8 | Persistence, Rehydration & Storage | `persist-hydration` | `persist`, partialize/version/migrate/merge, custom storage, async hydration, manual rehydrate, SSR 영향 | 미착수 |
-| 9 | TypeScript Patterns | `typescript` | beginner/advanced TS, middleware mutators, selector auto-generation, reusable store typings | 미착수 |
-| 10 | SSR, Next.js & Initialization | `ssr-nextjs` | per-request store, hydration invariants, App Router/RSC 제약, initialize state with props | 미착수 |
-| 11 | Testing & Operational Practices | `testing-operations` | testing guide, store reset/isolation, component/store test harness, pre-React 18 event caveat | 미착수 |
+| 1 | State Model & Tradeoffs | `state-model` | introduction, comparison, providerless module state, Redux/Jotai/Recoil/Valtio 대비 포지셔닝 | 완료 (2026-04-05) |
+| 2 | Store Creation & Core APIs | `core-apis` | `create`, bound store, selector contract, `setState`/`getState`/`getInitialState`/`subscribe`, `replace` semantics | 완료 (2026-04-05) |
+| 3 | State Updates & Immutable Semantics | `state-updates` | updating-state, shallow merge, primitives/objects/arrays, `Map`/`Set`, no-store-actions 패턴 | 완료 (2026-04-05) |
+| 4 | Selectors, Equality & Render Optimization | `selectors-rendering` | `useShallow`, `shallow`, `createWithEqualityFn`, `useStoreWithEqualityFn`, stable selector outputs, rerender 제어 | 완료 (2026-04-05) |
+| 5 | Vanilla Stores & External Integration | `vanilla-integration` | `createStore`, `useStore`, `subscribeWithSelector`, React 밖 read/subscribe, URL hash·외부 이벤트 연동 | 완료 (2026-04-05) |
+| 6 | Store Composition & Boundaries | `store-architecture` | slices pattern, `combine`, flux-inspired practice, tic-tac-toe 튜토리얼, store boundary 설계 | 완료 (2026-04-05) |
+| 7 | Middleware Stack | `middlewares` | `devtools`, `immer`, `redux`, third-party libraries, mutator composition, 도구 선택 기준 | 완료 (2026-04-05) |
+| 8 | Persistence, Rehydration & Storage | `persist-hydration` | `persist`, partialize/version/migrate/merge, custom storage, async hydration, manual rehydrate, SSR 영향 | 완료 (2026-04-05) |
+| 9 | TypeScript Patterns | `typescript` | beginner/advanced TS, middleware mutators, selector auto-generation, reusable store typings | 완료 (2026-04-05) |
+| 10 | SSR, Next.js & Initialization | `ssr-nextjs` | per-request store, hydration invariants, App Router/RSC 제약, initialize state with props | 완료 (2026-04-05) |
+| 11 | Testing & Operational Practices | `testing-operations` | testing guide, store reset/isolation, component/store test harness, pre-React 18 event caveat | 완료 (2026-04-05) |
 | 12 | Migration & Legacy APIs | `migration` | v4→v5, v3→v4, `createContext` 제거, equality 분리, persist behavioral change, minimum version boundary | 미착수 |
 
 ## 주제 선정 메모

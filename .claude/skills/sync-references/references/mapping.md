@@ -26,6 +26,8 @@ research/{topic}/{subtopic}/analytics.md
 | `research/zod/` | code-review | `references/zod.md` | 체크리스트 |
 | `research/vite/` | code-write | `references/vite.md` | DO/DON'T |
 | `research/vite/` | code-review | `references/vite.md` | 체크리스트 |
+| `research/zustand/` | code-write | `references/zustand.md` | DO/DON'T |
+| `research/zustand/` | code-review | `references/zustand.md` | 체크리스트 |
 | `research/test/` | test-strategy | `references/strategy.md` | 전략 가이드 |
 | `research/test/` | test-strategy | `references/vitest.md` | 도구 패턴 |
 | `research/test/` | test-strategy | `references/playwright.md` | 도구 패턴 |

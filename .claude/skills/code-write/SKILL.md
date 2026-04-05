@@ -47,6 +47,7 @@ research/에 축적된 패턴을 실제 코드에 적용한다 (research-guided)
 | 라우트, 레이어, 도메인 모델, 플러그인 | `references/architecture.md` |
 | 스키마, 검증, z.object, z.string, zod, parse | `references/zod.md` |
 | vite, vite.config, build, dev server, HMR, plugin | `references/vite.md` |
+| zustand, store, create, useStore, selector, slice, persist | `references/zustand.md` |
 | `--debug`, 디버그 모드 | `references/debug-mode.md` |
 
 복수 도메인이 겹치면 모두 읽는다 (예: "React Query 훅을 타입 안전하게" → react-query + typescript).

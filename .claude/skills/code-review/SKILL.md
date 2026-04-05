@@ -56,6 +56,7 @@ allowed-tools: Read, Glob, Grep, Agent, Bash(gh *)
 | 레이어 구조, 도메인 모델, feature 단위, loader | `references/architecture.md` |
 | z.object, z.string, z.enum, zod, parse, safeParse, schema 검증 | `references/zod.md` |
 | vite.config, build, dev server, HMR, plugin, optimizeDeps, SSR | `references/vite.md` |
+| zustand, store, create, useStore, selector, slice, persist, middleware | `references/zustand.md` |
 
 복수 도메인이 관련되면 모두 읽는다.
 

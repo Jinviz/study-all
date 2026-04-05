@@ -1,0 +1,7 @@
+interface:
+  display_name: "UIUX Design Flow"
+  short_description: "레퍼런스 유무에 맞춰 UI/UX 설계와 검증 흐름을 잡는 스킬"
+  default_prompt: "Use $uiux-design to plan and implement a billing screen, using structure references when available and mood-only guidance otherwise."
+
+policy:
+  allow_implicit_invocation: false
