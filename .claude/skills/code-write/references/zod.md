@@ -27,12 +27,15 @@ research/zod/ 11개 주제에서 추출한 코드 작성 패턴. Zod v4 기준.
 - TS enum은 `z.enum(TsEnum)` 직접 전달 (v4에서 `z.nativeEnum` 대체).
 - `z.int()`로 safe integer 범위 내 정수 검증. `z.int32()`로 int32 범위 제한.
 - 커스텀 문자열 포맷은 `z.stringFormat(name, validator)` 사용. refinement보다 구체적인 에러 정보 제공.
+- 타입 안전 템플릿 문자열은 `z.templateLiteral([...parts])` 사용: `z.templateLiteral([z.number(), "px"])` → `` `${number}px` ``. CSS 단위, 접두사 패턴 등에 유용.
+- enum에서 특정 값을 제외/추출: `.exclude(["a"])` / `.extract(["b", "c"])` 사용 (Zod만, Mini 미지원).
 
 **DON'T:**
 - `z.string().email()` 형태를 쓰지 않는다 (v4 deprecated). `z.email()` 사용.
 - `z.coerce.boolean()`으로 문자열 "false"를 false로 변환하려 하지 않는다. truthy/falsy 기반이므로 `"false"` -> `true`.
 - enum 배열을 변수로 선언하면 타입 추론 실패. 직접 전달 또는 `as const` 필수.
 - `z.number()`에 `Infinity`/`-Infinity`를 유효값으로 기대하지 않는다 (v4 거부).
+- `z.templateLiteral()`에 `string | number | bigint | boolean | null | undefined`에 할당 불가한 스키마를 넣지 않는다.
 
 ---
 
@@ -125,7 +128,8 @@ research/zod/ 11개 주제에서 추출한 코드 작성 패턴. Zod v4 기준.
 - output 타입 추출: `z.infer<typeof schema>` 또는 `z.output<typeof schema>`.
 - input 타입 추출: `z.input<typeof schema>` (transform/default 등 input != output일 때).
 - 명목적 타입이 필요하면 `.brand<"Tag">()` 사용. 런타임 영향 없음, 정적 타입 전용.
-- 불변 결과가 필요하면 `.readonly()` 사용 (`Object.freeze()` 적용).
+- 브랜드 방향 제어 (v4.2+): `.brand<"T", "in">()` (output만, 기본), `.brand<"T", "out">()` (input만), `.brand<"T", "inout">()` (양쪽). codec/transform에서 input/output 브랜드를 독립 제어할 때 사용.
+- 불변 결과가 필요하면 `.readonly()` 사용 (`Object.freeze()` 적용, `Readonly<T>` 추론).
 - 재사용 가능한 체크 세트는 `.apply(fn)`으로 합성.
 
 **DON'T:**

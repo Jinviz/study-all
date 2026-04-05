@@ -5,12 +5,13 @@ research/typescript/ 7개 주제에서 추출한 리뷰 기준.
 ## Table of Contents
 
 1. [타입 시스템 기본](#타입-시스템-기본)
-2. [함수 타입](#함수-타입)
-3. [객체 타입](#객체-타입)
-4. [클래스](#클래스)
-5. [제네릭](#제네릭)
-6. [타입 조작](#타입-조작)
-7. [선언 & 설정](#선언--설정)
+2. [Enum](#enum)
+3. [함수 타입](#함수-타입)
+4. [객체 타입](#객체-타입)
+5. [클래스](#클래스)
+6. [제네릭](#제네릭)
+7. [타입 조작](#타입-조작)
+8. [선언 & 설정](#선언--설정)
 
 ---
 
@@ -35,11 +36,26 @@ research/typescript/ 7개 주제에서 추출한 리뷰 기준.
 
 ---
 
+## Enum
+
+### WARNING
+
+- **enum 대신 as const 객체 미사용** -- `enum`은 IIFE로 컴파일되어 tree-shaking 불가, 타입 추론이 제한적. `as const` 객체 + `typeof` union이 tree-shaking, 확장성, 타입 추론에서 유리. -> `const X = { ... } as const; type X = (typeof X)[keyof typeof X]` 패턴 사용.
+- **const enum 외부 export** -- `const enum`은 `--isolatedModules` 환경(Babel, SWC)에서 비호환. 라이브러리에서 export하면 소비자 빌드 실패. -> 라이브러리에서는 일반 enum 또는 as const 객체 사용.
+- **numeric enum 초기값 혼합** -- 일부 멤버만 초기값을 가지면 자동 증가로 값이 충돌할 수 있음. -> 모든 멤버에 값을 명시하거나 전부 자동 증가에 맡긴다.
+- **string/numeric enum 혼합** -- 한 enum 안에 string과 numeric 멤버를 섞으면 computed 멤버 제약 및 역매핑 비일관성 발생. -> 한 enum은 한 종류의 값만 사용.
+
+### INFO
+
+- **enum 선택 기준** -- 런타임 값이 필요 없으면 union literal type(`"up" | "down"`)이 가장 가벼운 대안. 런타임 객체가 필요하면 `as const` 객체 우선, enum은 레거시/외부 API 호환 시에만 사용.
+
+---
+
 ## 함수 타입
 
 ### WARNING
 
-- **overload 대신 union parameter** — union parameter로 해결 가능한 경우에 overload 사용. 구현 복잡, 호출 유연성 감소. → union parameter 검토.
+- **overload 대신 union parameter** — union parameter로 해결 가능한 경우에 overload 사용. 구현 복잡, 호출 유연성 감소. -> union parameter 검토. 단, 인자 수가 다르거나 반환 타입이 인자에 따라 완전히 다를 때(`(id: number): User` vs `(name: string): User[]`)는 overload가 정당.
 - **한 번만 쓰이는 type parameter** — 관계 표현 없이 제네릭 사용. 불필요한 복잡도. → 제거하고 직접 타입 명시.
 - **callback 매개변수를 optional로** — JS는 항상 fewer args 허용. optional 표기 무의미. → required로 선언.
 
@@ -60,7 +76,8 @@ research/typescript/ 7개 주제에서 추출한 리뷰 기준.
 
 ### INFO
 
-- **readonly 미적용** — 불변이어야 할 속성에 readonly 누락. → 의도적 불변 속성에 `readonly` 적용.
+- **readonly 미적용** — 불변이어야 할 속성에 readonly 누락. -> 의도적 불변 속성에 `readonly` 적용.
+- **template string index 미활용** -- 접두사 기반 키(`x-custom-header`, `data-*` 등)를 `[key: string]: unknown`으로 처리. 패턴 이외의 키도 허용되어 오타 미탐지. -> `[key: \`x-${string}\`]: string` 형태로 키 패턴을 제한.
 
 ---
 
@@ -90,7 +107,9 @@ research/typescript/ 7개 주제에서 추출한 리뷰 기준.
 
 ### INFO
 
-- **Utility Types 미활용** — `Pick`, `Omit`, `Partial`, `Required`, `Record`, `Exclude`, `Extract`, `NonNullable`, `ReturnType`, `Parameters` 등으로 해결 가능한 타입을 수동 정의. → 내장 utility type 활용.
+- **Utility Types 미활용** — `Pick`, `Omit`, `Partial`, `Required`, `Record`, `Exclude`, `Extract`, `NonNullable`, `ReturnType`, `Parameters` 등으로 해결 가능한 타입을 수동 정의. -> 내장 utility type 활용.
+- **variance annotation 오용** -- `in T` / `out T` / `in out T`를 구조적 동작과 다르게 작성하거나 불필요한 곳에 사용. TS는 variance를 자동 추론하므로 annotation은 순환 타입에서 컴파일 속도 개선이 필요할 때만 사용. 구조적 동작과 다르게 작성하면 안 된다.
+- **NoInfer\<T\> 미활용 (TS 5.4+)** -- 여러 위치에서 같은 type parameter를 추론할 때 의도치 않게 넓은 타입으로 추론됨. 기본값/fallback 파라미터에서 타입이 확장되어 오류를 놓침. -> 추론을 차단할 위치에 `NoInfer<T>` 적용.
 
 ---
 

@@ -7,9 +7,10 @@ research/test/ (principles, portfolio, frontend-boundaries, mocking-strategy, re
 1. [테스트 원칙](#테스트-원칙)
 2. [포트폴리오 설계](#포트폴리오-설계)
 3. [경계 선택](#경계-선택)
-4. [Mock 전략](#mock-전략)
-5. [신뢰성](#신뢰성)
-6. [접근성 테스트](#접근성-테스트)
+4. [환경 선택 매트릭스](#환경-선택-매트릭스)
+5. [Mock 전략](#mock-전략)
+6. [신뢰성](#신뢰성)
+7. [접근성 테스트](#접근성-테스트)
 
 ---
 
@@ -36,6 +37,7 @@ research/test/ (principles, portfolio, frontend-boundaries, mocking-strategy, re
 - Static(TS, lint)은 항상 켜둔다 — 가장 저렴한 안전망.
 - Unit: 순수 로직 (validator, formatter, reducer).
 - **Component/Integration이 포트폴리오 중심** — UI 리스크 대비 ROI 최고.
+- **ROI 최고 조합: component + providers + mocked network(MSW) + browser semantics(jsdom/browser mode).**
 - E2E: critical user journey, 인증, 퍼시스턴스, 다중 페이지 라우팅만.
 - 아이스크림 콘(전부 e2e) / 모래시계(unit + e2e, 중간 없음) 피하기.
 
@@ -69,6 +71,35 @@ research/test/ (principles, portfolio, frontend-boundaries, mocking-strategy, re
 
 ---
 
+## 환경 선택 매트릭스
+
+test level(무엇을 검증하느냐)과 runtime environment(어디에서 돌리느냐)는 분리된 축이다.
+환경 선택은 테스트 크기보다 **"이 리스크가 어떤 runtime semantics에 의존하는가"** 로 결정한다.
+
+| 검증 대상 | 권장 환경 | 이유 |
+|---|---|---|
+| parser / reducer / formatter / validator | Node | DOM 불필요, 가장 빠름 |
+| text / role / error / loading state | JSDOM | DOM contract만 보면 충분 |
+| focus trap / keyboard nav / file input / CSS layout | Browser Mode / CT | real browser semantics 필요 |
+| auth / redirect / storage / route / SSR data path | Full browser app / E2E | URL + 서버 파이프라인 포함 필요 |
+| browser에서의 API mocking | Browser + MSW worker | Service Worker 기반 interception |
+| node test runner에서의 API mocking | Node + MSW server | process-level interception |
+
+**운영 원칙:**
+- 기본값은 `node`와 `jsdom`에 둔다.
+- 브라우저 semantics가 핵심인 테스트만 browser project로 올린다.
+- page contract와 persistence는 e2e로 남긴다.
+- 환경이 늘면 파일 분리, 프로젝트 분리, setup 분리가 필요하다.
+- JSDOM은 "브라우저처럼 보이는 Node 환경"이지 브라우저가 아니다 — 최종 confidence의 종착점은 아니다.
+
+**자주 생기는 오판:**
+- jsdom이면 브라우저 이슈도 다 잡는다고 생각하는 경우.
+- browser mode를 environment 옵션 하나로 켤 수 있다고 오해하는 경우.
+- browser MSW와 node MSW를 같은 lifecycle로 다루는 경우.
+- cost가 큰 환경을 기본값으로 잡아 전체 피드백 루프를 느리게 만드는 경우.
+
+---
+
 ## Mock 전략
 
 **우선순위: real → fake → MSW → vi.mock**
@@ -80,11 +111,13 @@ research/test/ (principles, portfolio, frontend-boundaries, mocking-strategy, re
 - 관찰 가능한 결과(UI, state)를 assert.
 - 핸들러를 도메인별로 그룹화 (`handlers/user.ts`, `handlers/checkout.ts`).
 - time mock은 비즈니스 로직용(debounce, TTL). 비동기 UI 대기에 쓰지 않는다.
+- browser MSW는 Service Worker 기반(worker.start(), 비동기), node MSW는 process-level patching(server.listen(), 동기) — lifecycle을 혼동하지 않는다.
 
 **DON'T:**
 - `vi.mock("~/api.ts", () => ({ fetchUser: vi.fn(...) }))` — 내부 함수 mock 지양.
 - 테스트에서 request body를 직접 assert하지 않는다 → UI 결과를 검증.
 - 같은 파일 내 함수 간 호출은 mock이 안 됨 — DI 또는 파일 분리.
+- `server.resetHandlers(nextHandlers)` — 인자를 넘기면 baseline 핸들러가 사라지고 넘긴 핸들러만 남는다. per-test override는 반드시 `server.use()`를 쓰고, `resetHandlers()`는 인자 없이 호출해 baseline으로 복원한다.
 
 ---
 
@@ -96,29 +129,51 @@ research/test/ (principles, portfolio, frontend-boundaries, mocking-strategy, re
 3. `getByTestId("submit-btn")` — 명시적 testid
 4. CSS/index — 최후 수단
 
+selector는 구현 세부가 아니라 **테스트 contract**다. flaky한 selector의 전형은 CSS class, DOM depth, index, 복수 매치 허용이다.
+
 **DO:**
 - Playwright locator auto-wait, Testing Library `waitFor`/`findBy` 사용.
 - strictness 활용 — 중복 매칭 시 즉시 실패 (Playwright 기본).
 - retry는 triage 도구: 횟수 낮게(1), 범위 좁게, 일시적 인프라 이슈에만.
 - 병렬 격리: worker별 데이터 분리 (다른 테스트 계정, DB).
+- flaky 대응 순서: (1) 단독 실행으로 재현 확인 → (2) 고정 대기를 auto-wait/retryable assertion으로 교체 → (3) selector를 semantic/testid contract로 교체 → (4) shared state(cache, DB, cookie, clock)를 worker/test 단위 격리 → (5) trace/screenshot artifact로 실패 순간 확인 → (6) 마지막으로 low-count retry.
+- CI 병렬화는 isolation이 준비된 뒤에 올린다. shard 균형은 파일 개수보다 파일 크기 편차에 좌우된다.
+- flaky가 retry 후 통과해도 "해결"이 아니라 "분류"된 것으로 취급한다.
 
 **DON'T:**
 - `await page.waitForTimeout(500)` 금지.
 - retry: 5 같은 높은 재시도 금지 — 근본 원인 찾기.
 - `nth()`, `first()` 같은 인덱스 기반 선택 지양.
+- retry만 올려서 flaky를 숨기지 않는다 — 신뢰도 문제를 숨길 뿐 해결하지 못한다.
+- shared state를 가진 serial flow는 retry 비용이 커지므로 가능하면 분리한다.
 
 ---
 
 ## 접근성 테스트
 
+접근성 assertion은 "자동 인증"이 아니라 **빠른 의미 계약 검증**이다. zero violations = "기계가 잡을 수 있는 큰 문제를 아직 못 봤다" 정도로 읽는다.
+
+**쿼리 우선순위:**
+1. `getByRole("button", { name: "Save" })` — role + accessible name (기본값)
+2. `getByLabelText("이메일")` — form control, password 등 implicit role 없는 경우
+3. `getByText("...")` — forms 바깥 비상호작용 요소
+4. `getByAltText("...")` — 이미지 대체 텍스트 검증
+5. `getByTestId("...")` — semantic query 불가능할 때만 (최후 수단)
+
+`getByRole`로 못 찾는다면 UI가 비접근적일 가능성이 있다. placeholder는 label 대체재가 아니라 최후의 차선책이다.
+
 **DO:**
-- **role + accessible name**이 기본 쿼리: `getByRole("button", { name: "Save" })`.
-- form control: `getByLabelText` (password 등 role이 모호한 경우).
-- 시맨틱 assertion: `toHaveAccessibleName`, `toBeRequired`, `toBeInvalid`.
-- 자동화: 구조 이슈 (label 연결, contrast, duplicate ID). 수동: 의미/사용성.
-- `aria-snapshot`: 큰 구조 회귀(landmark, heading hierarchy) 용.
-- focus/keyboard/Escape → real browser 필요.
+- 시맨틱 assertion: `toHaveAccessibleName`, `toHaveAccessibleDescription`, `toHaveAccessibleErrorMessage`, `toBeRequired`, `toBeInvalid`.
+- role query의 semantic state filter 활용: `checked`, `selected`, `pressed`, `current`, `busy`, `description`.
+- 자동화가 잘 잡는 영역: label-control association, accessible name/description/error, required/invalid state, color contrast, duplicate ID.
+- 자동화가 잡지 못하는 영역(수동 평가 필요): 대체 텍스트의 유용성, screen reader announcement 흐름, 복합 태스크의 보조기기 수행 가능성.
+- `aria-snapshot`: landmark, heading hierarchy, nav/list 같은 큰 구조의 회귀 확인용. 기본값은 targeted assertion이다.
+- focus/keyboard/Escape/dialog focus trap → real browser 필요.
+- `hidden: true` 옵션은 숨김 상태 자체가 요구사항일 때만 사용 (예: `aria-hidden` 확인).
 
 **DON'T:**
 - `getByTestId`로 접근성 요소를 찾지 않는다.
 - raw aria 속성 assert 대신 시맨틱 matcher 사용.
+- dialog에서 `aria-modal="true"`만 보고 focus 이동과 Escape dismiss는 확인하지 않는 패턴.
+- axe zero violations만으로 접근성 테스트를 끝냈다고 보는 패턴.
+- 전체 accessibility tree나 violations 배열을 거대한 snapshot으로 묶는 패턴.

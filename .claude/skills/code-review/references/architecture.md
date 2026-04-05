@@ -73,8 +73,10 @@ research/architecture/frontend/ 에서 추출한 리뷰 기준.
 
 ### WARNING
 
-- **State batching 위반** — local로 끝날 상태를 전역 store로 올리거나, 계산 가능한 값을 별도 state로 저장. ownership 흐림과 불필요한 동기화. → 배치 순서(local → lifting → atomic → store → machine → signal)를 따라 가장 작은 소유 경계에 배치.
+- **State batching 위반** — local로 끝날 상태를 전역 store로 올리거나, 계산 가능한 값을 별도 state로 저장. ownership 흐림과 불필요한 동기화. → 7단계 배치 계층(계산값 → local → subtree → 전역 원시적 → 전역 mutable → workflow → fine-grained reactive)을 따라 가장 작은 소유 경계에 배치.
 - **Atomic/Store/Machine/Signal 선택 부적합** — 상태 성격과 도구가 불일치. 예: 단순 토글에 machine, local state에 store, workflow에 atom. → 상태 판단표에 따라 도구를 선택. atomic(독립 shared UI), store(전역 mutable contract), machine(엄격한 workflow), signal(fine-grained reactive).
+- **상태 owner 다중화** — 같은 데이터에 query cache와 store가 동시에 owner로 존재. 동기화 버그와 stale data 발생. → "상태 하나당 owner 하나" 원칙. query cache가 원본이면 store는 draft/UI intent만 소유.
+- **계산 가능한 값을 별도 state로 저장** — 다른 state에서 파생 가능한 값을 독립 state로 관리. 동기화 누락 시 불일치 발생. → derived/computed/selector로 표현.
 - **Next.js App Router에서 request-unsafe store** — store를 서버 전역 singleton으로 생성. request 간 상태 오염 가능. → request-safe한 store 생성과 client boundary를 확인.
 
 ---
@@ -89,7 +91,9 @@ research/architecture/frontend/ 에서 추출한 리뷰 기준.
 
 - **Suspense/Error Boundary 경계 부재** — root 근처 boundary 하나로 전체를 감싸거나 boundary 없이 전체 화면을 한 번에 로딩/실패 처리. 작은 지연도 전체 화면 교체. → shell은 boundary 밖에 두고 느린 위젯만 nested Suspense로 감싸는 reveal sequence 설계.
 - **첫 진입 loading과 background refresh 미분리** — refetch 시 기존 콘텐츠를 spinner로 교체. 사용자가 "데이터가 사라졌다"고 느낌. → 첫 진입만 hard loading, refetch는 stale UI + subtle indicator.
+- **Retry 레이어 미분리** — transport retry, query retry, user-triggered retry가 구분 없이 혼재. 중복 재시도 또는 재시도 누락. → 3레이어로 분리: transport retry(HTTP client, transient network error), query retry(React Query/SWR, stale refetch 실패), user-triggered retry(UI 버튼, 사용자 의도). 각 레이어의 조건과 횟수를 독립 설정.
 - **Retry 범위 무분별** — 4xx validation/권한 오류에도 자동 retry 적용. idempotent하지 않은 mutation에 retry. → transient failure에만 retry, mutation retry는 보수적으로.
+- **Error recovery에서 boundary reset과 data refetch 미구분** — Error Boundary의 retry 버튼이 boundary reset만 수행하고 stale query를 방치하거나, 반대로 전체 refetch만 하고 컴포넌트 상태는 오염된 채 유지. → boundary reset(컴포넌트 트리 초기화)과 data refetch(캐시 무효화 + 재요청)를 복구 시나리오에 맞게 명시적으로 선택.
 
 ---
 
@@ -103,6 +107,7 @@ research/architecture/frontend/ 에서 추출한 리뷰 기준.
 
 - **Zod/GraphQL/tRPC 검증 구조 부적합** — Zod transform/Date/Map 등 직렬화 불가 타입이 transport schema에 혼재. generated client가 feature/UI에 직접 노출. → generated client는 data-access 안에만, transport schema는 JSON-serializable 영역 유지.
 - **Contract artifact 부재/중복** — 같은 boundary에 canonical contract가 없거나 두 개 이상 존재. 계약 불일치와 drift 발생. → boundary마다 canonical artifact(OpenAPI spec / GraphQL schema / tRPC router) 하나를 정하고 generated client는 adapter 안에 가둠.
+- **타입 생성 파이프라인 부재** — canonical artifact가 있으나 타입을 수동으로 동기화. schema 변경 시 타입 drift 발생. → schema → codegen → generated types/client → data-access adapter 파이프라인 구성. 수동 타입 동기화 제거.
 
 ---
 

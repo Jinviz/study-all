@@ -1,6 +1,6 @@
 # Design Review Checklist
 
-research/uiux/design/, research/uiux/packages/tailwindcss/, research/uiux/ai/ 에서 추출한 리뷰 기준.
+research/uiux/design/, research/uiux/packages/tailwindcss/, research/uiux/ai/, research/uiux/typography/, research/uiux/color/, research/uiux/brand/, research/uiux/teardown/ 에서 추출한 리뷰 기준.
 
 ## Table of Contents
 
@@ -16,7 +16,9 @@ research/uiux/design/, research/uiux/packages/tailwindcss/, research/uiux/ai/ �
 10. [DESIGN.md (AI 코딩 에이전트용)](#designmd-ai-코딩-에이전트용)
 11. [에이전시 & 개인 포트폴리오](#에이전시--개인-포트폴리오)
 12. [상황별 레퍼런스 가이드](#상황별-레퍼런스-가이드)
-13. [AI 디자인 운영 원칙](#ai-디자인-운영-원칙)
+13. [브랜드 표현](#브랜드-표현)
+14. [Teardown & 안티패턴](#teardown--안티패턴)
+15. [AI 디자인 운영 원칙](#ai-디자인-운영-원칙)
 
 ---
 
@@ -46,25 +48,65 @@ research/uiux/design/, research/uiux/packages/tailwindcss/, research/uiux/ai/ �
 
 ## 색상 & 다크모드
 
+완성도 높은 UI의 색은 화려한 accent보다 **neutral surface 계층 + semantic 토큰 + 검증된 대비**에서 나온다.
+
+색 설계 순서:
+1. neutral background/surface/text 축 (화면 면적 대부분)
+2. border/divider/muted text 계층 (정보 밀도·정돈감)
+3. brand accent 1개 + 보조 accent 범위 제한
+4. success/warning/danger/info 역할 분리
+
+Semantic role 기준:
+
+| 역할 | 대표 예 | 기준 |
+|---|---|---|
+| background | 앱 캔버스 | 시선 안정, 가장 넓은 면적 |
+| surface / surface-raised | 카드, 패널, 팝오버 | 콘텐츠를 올리는 판 |
+| text-primary / text-secondary | 제목, 본문 / 메타, 설명 | 읽기 대비 계층 |
+| border-subtle | 구분선, input 외곽 | surface 경계 표현 |
+| accent | CTA, selected, link | 좁은 범위 강조 |
+| success/warning/danger/info | 상태 배지, alert | 의미 색 (브랜드와 분리) |
+
 ### CRITICAL
 
-- **대비 부족** — 텍스트와 배경의 대비가 WCAG AA 미만. → 일반 텍스트 4.5:1, 큰 텍스트 3:1 이상.
+- **대비 부족** — 텍스트와 배경의 대비가 WCAG AA 미만. → 일반 텍스트 4.5:1, 큰 텍스트 3:1 이상. light에서 통과한 조합을 dark에 반전 시 자주 실패 — 별도 검증 필수.
 
 ### WARNING
 
+- **neutral surface 미분리** — background와 surface가 같은 색. 카드, 패널, 모달의 계층이 없음. → 최소 canvas/surface/raised 3단계 분리. dark mode에서는 shadow보다 surface tone 차이가 더 중요.
+- **accent 과다** — 같은 화면에 saturated accent가 3군데 이상 경쟁. badge, pill, icon, button이 모두 강한 accent. → accent는 CTA, 현재 선택, 링크, 핵심 데이터에 집중. muted accent background와 strong accent foreground 구분.
+- **shade 이름이 역할 이름** — `blue-500`, `gray-700` 같은 이름으로 직접 사용. → semantic role 이름으로 관리 (background, surface, accent, danger 등). hover/pressed/selected/focus 토큰도 별도 설계.
 - **다크모드 미대응** — 다크모드 선호 사용자에게 밝은 화면 강제. → `prefers-color-scheme` 또는 수동 토글 지원.
 - **하드코딩된 색상** — `color: white`, `background: #000`으로 다크모드 전환 시 깨짐. → 시맨틱 토큰 사용 (`--color-bg`, `--color-text`).
-- **색상 역할 혼용** — 동일 색상이 브랜드, 성공, 정보 역할을 동시에. → 역할별 색상 토큰 분리 (primary, success, warning, error, info).
+- **색상 역할 혼용** — brand accent를 success나 selected state까지 겸용. → 역할별 색상 토큰 분리 (primary, success, warning, error, info).
+- **depth를 shadow만으로 해결** — 카드마다 큰 shadow. → section 분리는 whitespace + background tone 차이로 먼저. shadow는 overlay/popover/modal처럼 떠 있어야 하는 것에만. dark에서 shadow는 잘 안 보이므로 surface tone이 핵심.
 
 ---
 
 ## 타이포그래피
 
+타이포의 핵심은 멋진 폰트보다 **역할이 분명한 타입 스케일 + 읽기 길이 제어 + 숫자/코드 전용 분리**다.
+
+역할 기반 축 (Material 3 기반):
+
+| 역할 | 쓰는 곳 | 원칙 |
+|---|---|---|
+| Display | 랜딩 히어로, 핵심 메시지 | 드물게, 브랜드 톤 최대 |
+| Headline/Title | 섹션·패널·모달 제목 | body와 확실히 구분, 남용 금지 |
+| Body | 본문, 설명, 폼 도움말 | 읽기성 우선, line-height 넉넉 |
+| Label | 버튼, 탭, 배지, 테이블 헤더 | 짧고 빠르게 스캔 |
+| Mono | 코드, 로그, 토큰, ID, 시간 | 문자 하나하나를 구분해 읽는 상황 |
+
 ### WARNING
 
+- **역할 분리 부재** — heading, body, label, helper, legal copy가 모두 비슷한 톤과 밀도. → display/title/body/label/mono 수준으로 역할 분리. 스케일은 5~7개면 충분.
 - **글꼴 크기 스케일 부재** — 자의적 폰트 크기 나열 (13px, 15px, 17px, 21px). → 조화 스케일 사용 (예: 12, 14, 16, 20, 24, 32).
-- **행간(line-height) 미설정** — 기본 line-height로 본문 텍스트가 빽빽함. → 본문 1.5-1.75, 제목 1.1-1.3.
-- **과도한 글꼴 종류** — 3종 이상의 글꼴 패밀리 사용. → 최대 2종 (제목 + 본문).
+- **행간(line-height) 미설정** — 기본 line-height로 본문 텍스트가 빽빽함. → body 1.5~1.7, label/button 1.2~1.4, heading은 body보다 타이트하게. unitless 값 사용.
+- **본문 폭 미제한** — long-form body가 전체 컨테이너 폭을 그대로 사용. 가독성 저하. → 60~70ch로 제한 (한글은 더 좁게). 설명문, empty state, 도움말도 전폭 100% 지양.
+- **과도한 글꼴 종류** — 3종 이상의 글꼴 패밀리 사용. → 기본은 sans + mono. serif/display는 히어로·에디토리얼 등 범위를 좁혀 사용.
+- **heading-body 대비가 크기만** — heading을 무조건 크게 키우면 싸 보임. → 크기 + 굵기 + 행간 + 폭(measure) + 주변 여백을 함께 써서 대비.
+- **숫자 정렬 미처리** — 테이블, 가격, 카운터에서 proportional 숫자로 열이 흔들림. → 정렬이 필요한 영역은 `font-variant-numeric: tabular-nums`.
+- **productive/expressive 혼용** — 제품 UI 전체에 expressive heading 남용. → 제품 앱은 productive 80~90%, 마케팅은 expressive heading + productive body. 폼/테이블/설정에서 expressive 금지.
 
 ---
 
@@ -246,6 +288,58 @@ Linear의 디자인이 하나의 장르가 됨. Stripe, Raycast, Vercel, GitHub 
 | **마케팅 사이트** | Arc Browser, Loom | Awwwards SOTD |
 | **실험적/3D** | Bruno Simon, Basement Studio | Awwwards, Godly |
 | **AI 제품** | Claude, ElevenLabs, Replicate | awesome-design-md AI 카테고리 |
+
+---
+
+## 브랜드 표현
+
+브랜드 표현은 로고를 붙이는 일이 아니라 **반복되는 시각 언어**를 만드는 일이다.
+
+6-layer 브랜드 표현 모델:
+
+| 층 | 질문 |
+|---|---|
+| Visual thesis | 이 제품의 분위기는 무엇인가 (차갑고 정밀 / 따뜻하고 환대적 / 실험적) |
+| Visual anchor | 첫 화면에서 가장 먼저 기억될 것은 무엇인가 (실사, 3D, 데이터 캔버스) |
+| Shape language | 어떤 형태가 반복되는가 (radius, stroke, silhouette 규칙) |
+| Icon language | 아이콘의 성격 (outline/filled 전환 규칙, platform 일관성) |
+| Illustration & imagery | 이미지가 어떤 역할을 하는가 (서사 vs 장식) |
+| Signature detail | 디테일에서 무엇이 반복되는가 (1~2개, 반복 빈도와 일관성) |
+
+### WARNING
+
+- **브랜드 강도 미분리** — 랜딩/마케팅과 제품 UI가 같은 강도. → 랜딩은 브랜드 전면, 제품 UI는 배경음악 수준. 같은 브랜드라도 맥락별 강도 분리.
+- **visual anchor 부재** — 첫 화면에 gradient/glass/glow만 있고 실제 맥락을 보여주는 anchor 없음. → 이미지가 없어도 의미가 유지되면 그건 장식. Imagery must do narrative work.
+- **shape language 불일치** — 카드마다 radius, stroke가 다름. → form/radius/stroke를 규칙으로 관리. 한 제품 안에서 계속 바뀌면 잡탕 인상.
+- **아이콘 규칙 부재** — 선택/기본/강조 상태에서 아이콘 전환 규칙 없음. product icon, brand icon, file icon이 같은 톤으로 혼재. → 스타일 1개 + 사용 규칙 1세트. filled=selected, regular=default 같은 일관된 규칙.
+- **장식 이미지/일러스트 남발** — product UI에 collage, decorative-only illustration, fake 3D object. → empty/error/onboarding처럼 이유 있는 상태에만. 일반 flow에서는 icon, copy, ambient pattern으로 충분.
+- **headline 강하고 brand 약함** — 잘 만든 카피 랜딩이지만 제품 인상이 안 남음. → brand/product name이 first viewport에서 unmistakable. signature detail이 headline 밖에서도 반복.
+
+---
+
+## Teardown & 안티패턴
+
+좋은 제품을 참고하려면 스크린샷이 아니라 **왜 이렇게 보이는가**를 분해해야 한다.
+
+Teardown 7축:
+
+| 축 | 무엇을 본다 |
+|---|---|
+| Composition | 첫 화면 구조, dominant visual, 한 개의 강한 아이디어 유무 |
+| Hierarchy | 가장 큰 텍스트, 보조문장, CTA, 정보 밀도 |
+| Surface & Density | 카드 사용량, 경계선, background tone, whitespace |
+| Navigation & Action | nav 수, filter, primary action, 다음 행동 인지 속도 |
+| Copy | 제품 언어 vs 마케팅 문구 |
+| Brand Signal | 로고를 가려도 이 제품 계열임을 느낄 수 있는가 |
+| Motion & State | 정적인 예쁨이 아니라 작동감이 있는가 |
+
+### WARNING — 안티패턴
+
+- **Generic SaaS first impression** — 첫 화면이 카드 모자이크, KPI strip, badge cluster. → 첫 화면 purpose를 1개로 줄이고, dominant visual 1개만 남기고, interaction container가 아닌 카드는 제거 검토.
+- **Stacked cards everywhere** — 정보 계층이 아니라 구획만 많아짐. → section, grid, divider, whitespace로 먼저 해결. interaction 없는 표면은 plain layout.
+- **Decorative imagery without narrative** — 장식 texture만으로 first viewport의 main idea가 될 수 없음. → 이미지가 실제 맥락/감정을 보여주는지 확인. 아니면 texture/pattern 수준으로 낮춤.
+- **Ornamental icons** — 스캔 속도를 개선하지 않는 장식 아이콘. → 아이콘 없이도 정보 전달이 동일하면 제거 또는 역할 재정리.
+- **과도한 일러스트** — product experience에서 cognitive load 증가. → empty/error/onboarding 상태에만. 일반 flow에서는 icon+copy로 충분한지 먼저 확인.
 
 ---
 

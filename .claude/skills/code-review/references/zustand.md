@@ -37,10 +37,11 @@ research/zustand/ 11개 주제에서 추출한 리뷰 기준. Zustand v5 기준.
 ### CRITICAL
 
 - **state 객체 직접 mutate (`push`, `splice`, `sort`, `Map.set` 등)** — change detection 실패, rerender 누락. -> immutable 연산으로 새 인스턴스 생성.
-- **`Map`/`Set` 업데이트 시 기존 인스턴스에 직접 수정** — 참조 유지로 rerender 미발생. -> `new Map(state.foo)` / `new Set(state.bar)`로 새 인스턴스 생성 후 수정.
+- **`Map`/`Set` 업데이트 시 기존 인스턴스에 직접 수정** — 참조 유지로 rerender 미발생. -> `new Map(state.foo)` / `new Set(state.bar)`로 새 인스턴스 생성 후 수정. Map/Set은 object/array보다 update discipline이 더 엄격하다.
 
 ### WARNING
 
+- **데이터 형태별 update 방식 혼동** — shallow merge는 object store의 flat field에만 적용. array/primitive root는 `replace: true` 필수, Map/Set은 새 인스턴스 생성 필수. -> 데이터 형태에 맞는 update 패턴 사용.
 - **nested object에 shallow merge만 기대** — `set`의 merge는 one-level only. 깊은 필드 누락. -> 각 단계에서 spread 복사 또는 `immer` 사용.
 - **object store에서 `replace: true`를 부분 갱신에 사용** — 기존 필드가 모두 사라짐. -> `replace: true`는 전체 교체 전용. 부분 갱신은 shallow merge.
 - **primitive/array root state에서 `replace` 미지정** — merge 의미가 없는 root에서 의도치 않은 동작. -> `replace: true` 명시.
@@ -52,7 +53,7 @@ research/zustand/ 11개 주제에서 추출한 리뷰 기준. Zustand v5 기준.
 
 ### CRITICAL
 
-- **selector에서 매번 새 object/array/function 생성 (v5)** — infinite loop 가능. -> `useShallow` 사용 또는 selector 결과를 stable reference로 변경.
+- **selector에서 매번 새 object/array/function 생성 (v5)** — v4에서는 불필요한 rerender(비효율)였지만 v5에서는 infinite loop(버그). -> `useShallow` 사용 또는 selector 결과를 stable reference로 변경.
 - **`state.action ?? () => {}` 같은 inline fallback function** — v5에서 매 render 새 참조 생성, infinite loop. -> 미리 선언된 fallback reference 반환.
 
 ### WARNING
@@ -60,6 +61,7 @@ research/zustand/ 11개 주제에서 추출한 리뷰 기준. Zustand v5 기준.
 - **selector 없이 전체 state 구독** — 어떤 필드가 바뀌어도 rerender. -> 필요한 slice만 selector로 추출.
 - **`[state.value, state.action]` tuple을 `useShallow` 없이 반환** — 매번 새 배열 참조. -> `useShallow`로 감싸기.
 - **custom equality를 `useShallow`로 해결 가능한데 `traditional` 계열 사용** — 불필요한 복잡도와 peer dependency 추가. -> 우선순위: selector shape 개선 -> `useShallow` -> `traditional`.
+- **파생 가능한 값을 store에 별도 저장** — redundant state로 sync 비용 증가, 버그 위험. -> selector에서 계산. 이미 다른 state에서 계산할 수 있는 값은 저장하지 않는다.
 
 ---
 
@@ -67,8 +69,8 @@ research/zustand/ 11개 주제에서 추출한 리뷰 기준. Zustand v5 기준.
 
 ### WARNING
 
-- **middleware를 개별 slice 안에 적용** — unexpected issues 발생 가능. -> combined store에만 middleware 적용.
-- **cross-slice action이 다수** — slice 경계가 잘못된 신호. -> 경계 재검토, 같은 coordination truth면 하나의 slice로.
+- **middleware를 개별 slice 안에 적용** — unexpected issues 발생 가능. slice는 상태 정의 단위이고 middleware stack은 store boundary 단위다. -> combined store에만 middleware 적용.
+- **cross-slice action이 과다** — slice 경계가 잘못된 신호. 같은 coordination truth를 다루는 slice가 분리되어 있을 가능성. -> 경계 재검토, 같은 coordination truth면 하나의 slice로 병합.
 - **파생 가능한 값을 store에 저장** — redundant state로 sync 비용 증가, 버그 위험. -> selector에서 계산.
 - **feature-local state까지 전역 store에 끌어올림** — 불필요한 전역 계약. -> component state나 scoped store로 유지.
 
@@ -82,14 +84,17 @@ research/zustand/ 11개 주제에서 추출한 리뷰 기준. Zustand v5 기준.
 
 ### CRITICAL
 
-- **`immer(devtools(...))` 순서로 middleware 조합** — devtools가 `setState`를 mutate하는데 그 정보가 유실. -> `devtools(immer(...))` — devtools를 가장 바깥에.
+- **`immer(devtools(...))` 순서로 middleware 조합** — devtools가 `setState`를 mutate하는데 그 정보가 유실. -> `devtools(immer(...))` -- devtools를 가장 바깥에.
 - **Immer class object에 `[immerable] = true` 누락** — proxy가 아닌 원본 mutation. subscription 미호출. -> class에 `[immerable] = true` 추가.
 
 ### WARNING
 
 - **`devtools` 사용 시 action 이름 미지정** — DevTools timeline에 `anonymous`로 표시. -> 세 번째 인자로 action type 명시.
 - **middleware를 `create` 바로 안쪽이 아닌 중간 wrapper에서 조합** — contextual inference 실패. -> `create` 바로 안쪽에서 조합.
+- **middleware를 개별 slice에 적용** — slice는 상태 정의 단위, middleware는 store boundary 단위. -> 최종 combined store에만 적용.
 - **dynamic/scoped store에서 devtools cleanup 누락** — DevTools 연결 누적. -> `store.devtools.cleanup()` 호출.
+- **외부 subscriber가 특정 slice만 필요한데 전체 state를 구독** — 불필요한 callback 호출. -> `subscribeWithSelector` middleware로 `store.subscribe(selector, listener)` 사용.
+- **`combine` middleware의 type-safety tradeoff 무시** — `get`, `set`, `store` 파라미터 타입이 merged state보다 좁게 보일 수 있음. -> replace semantics, `Object.keys(get())` 같은 경계에서 실제 타입과 불일치 주의.
 
 ---
 
@@ -124,6 +129,7 @@ research/zustand/ 11개 주제에서 추출한 리뷰 기준. Zustand v5 기준.
 
 - **`create<T>(...)` 대신 `create(...)` 사용 (타입 미지정)** — state 타입 추론 실패. -> `create<T>()(...)` curried form 사용.
 - **`combine` + `replace: true`로 action 소실 위험** — `set({...}, true)`가 action까지 덮어씀. -> replace 사용 시 action 포함 여부 확인.
+- **`combine` middleware의 type-safety tradeoff 무시** — `get`, `set`, `store` 파라미터 타입이 merged state보다 좁게 추론. `Object.keys(get())` 같은 경계에서 실제 타입과 불일치 가능. -> 경계 케이스에서 타입 확인.
 - **slice + middleware에서 `StateCreator` mutator tuple 불일치** — 타입 에러. -> 실제 middleware stack에 맞게 mutator tuple 조정.
 - **state 타입을 매번 재선언** — 중복. -> `typeof initialState` 또는 `ExtractState<typeof store>` 재사용.
 
@@ -151,7 +157,8 @@ research/zustand/ 11개 주제에서 추출한 리뷰 기준. Zustand v5 기준.
 ### CRITICAL
 
 - **RSC에서 store 읽기/쓰기** — hook/context 사용 불가, 아키텍처 위반. -> store는 client boundary 아래로.
-- **서버/클라이언트 초기값 불일치** — hydration error. -> 같은 초기 snapshot 재구성.
+- **서버/클라이언트 초기값 불일치** — hydration error. -> 같은 초기 snapshot 재구성. 초기값에 시간/랜덤/브라우저 상태를 넣으려면 hydration 이후 effect로 옮기거나 서버에서 계산한 값을 props로 넘긴다.
+- **per-request store 미사용** — Next.js 서버에서 module-level singleton store를 그대로 사용하면 request 간 state 공유/오염. -> `createStore` factory + Context provider로 request마다 새 store 생성.
 
 ### WARNING
 

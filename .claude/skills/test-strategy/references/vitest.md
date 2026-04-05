@@ -22,9 +22,17 @@ Unit, Component, Integration 테스트 작성 시 참조.
 - `extends: true`로 공통 config 공유.
 - 테스트마다 새 QueryClient 생성, `retry: false` 설정.
 
+**환경 선택 기준:**
+- `node` (기본): 순수 로직, server-side helper. DOM 불필요, 가장 빠름.
+- `jsdom`: component/integration 기본값. DOM contract(text, role, label, error) 검증에 적합.
+- `browser mode`: 별도 mode/project. focus, keyboard, file input, CSS layout, a11y semantics 등 real browser semantics가 필요할 때. `environment` 옵션이 아니라 별도 browser project로 설정.
+- `window`/`document`가 필요한 코드를 node에서 억지로 맞추지 않는다.
+- `happy-dom`은 jsdom보다 빠를 수 있지만 일부 API 부족 — confidence 우선이면 `jsdom`이 기본값.
+
 **DON'T:**
 - 모든 테스트 유형을 하나의 config에 몰지 않는다.
 - `@vitest-environment` 코멘트로 파일별 환경 설정하는 것보다 projects가 나음.
+- browser mode를 `environment` 옵션 하나로 켤 수 있다고 오해하지 않는다.
 
 ---
 
@@ -107,3 +115,20 @@ afterAll(() => server.close());
 - `concurrent` 마킹은 async 테스트에만 효과.
 - CI: `--shard=N/M` + `--merge-reports`로 분산 실행.
 - watch 모드는 Global Setup을 다시 실행하지 않음 — 데이터 변경 시 수동 재시작 필요.
+
+**병렬화 & Shard:**
+- shard는 test file 단위로 분할 — 큰 spec 파일이 몇 개이면 특정 shard가 병목. 파일 크기를 고르게 유지.
+- `fileParallelism: false`는 `maxWorkers`를 사실상 1로 만듦 — race 줄이는 대신 속도 하락.
+- 병렬화를 올릴수록 필요한 것은 더 많은 retry가 아니라 worker 간 데이터 분리와 실행 topology 관리.
+
+**Pool 선택:**
+- 기본 `pool: 'forks'`는 호환성 우선. `threads`는 더 빠를 수 있지만 `fetch`나 native module과 엮일 때 hanging/segfault 가능.
+
+**Retry:**
+- `retry.count`, `retry.delay`, `retry.condition`으로 특정 에러 패턴에만 제한적 retry.
+- GitHub Actions reporter는 retry가 필요했던 flaky tests를 job summary에 따로 표시.
+- 디버깅 시 `--no-file-parallelism` + 필요하면 `--inspect-brk` 사용.
+
+**MSW resetHandlers 주의:**
+- `server.resetHandlers()`는 인자 없이 호출해 baseline으로 복원한다.
+- `server.resetHandlers(nextHandlers)` — 인자를 넘기면 baseline 핸들러가 사라지고 넘긴 핸들러만 남는다. per-test override는 반드시 `server.use()`를 쓴다.

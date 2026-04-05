@@ -13,6 +13,7 @@ research/zod/ 11개 주제에서 추출한 리뷰 기준. Zod v4 기준.
 6. [Error Handling](#error-handling)
 7. [Type System & Branding](#type-system--branding)
 8. [JSON Schema & Metadata](#json-schema--metadata)
+9. [Packages & Architecture](#packages--architecture)
 
 ---
 
@@ -29,6 +30,9 @@ research/zod/ 11개 주제에서 추출한 리뷰 기준. Zod v4 기준.
 - **`z.nativeEnum()` 사용** — v4에서 deprecated. -> `z.enum(TsEnum)` 직접 전달.
 - **`z.number()`에 Infinity 허용 기대** — v4에서 Infinity 거부. -> 범위 제약 재검토.
 - **coercion 대신 transform 필요한 경우** — `z.coerce`는 JS 내장 생성자 기반. 정밀 변환이 필요하면 -> `z.transform()` 또는 `z.pipe()` 사용.
+- **`z.templateLiteral()`에 비호환 스키마 사용** — `string | number | bigint | boolean | null | undefined`에 할당 불가한 스키마는 사용 불가. -> 호환 스키마만 사용.
+- **enum `.exclude()`/`.extract()` 미활용** — 큰 enum에서 subset을 수동 재정의. -> `.exclude([...])` / `.extract([...])` 사용 (Zod만).
+- **커스텀 문자열 포맷을 `.refine()`으로 구현** — 에러에 포맷 정보 누락. -> `z.stringFormat(name, validator)` 사용 (`invalid_format` 이슈 제공).
 
 ---
 
@@ -90,6 +94,8 @@ research/zod/ 11개 주제에서 추출한 리뷰 기준. Zod v4 기준.
 - **`.default()`에서 파싱 실행 기대 (v4)** — v4에서 short-circuit. 변환/refinement 건너뜀. -> `.prefault()` 사용.
 - **`.default(value)` 값이 output 타입과 불일치** — v4에서 기본값은 output 타입. -> 타입 확인.
 - **Default/Prefault의 encode 동작 무시** — Default/Catch는 정방향만 동작. encode 시 undefined 거부. -> codec 경로에서 주의.
+- **양방향 변환에 `z.transform()` + 수동 encode 사용** — transform은 encode 불가 (런타임 에러). -> `z.codec(inputSchema, outputSchema, { decode, encode })` 사용.
+- **빌트인 codec 레시피 미활용** — `stringToNumber`, `isoDatetimeToDate`, `jsonCodec` 등 복사/붙여넣기 레시피 제공. -> 직접 구현 전 빌트인 확인.
 
 ---
 
@@ -119,6 +125,8 @@ research/zod/ 11개 주제에서 추출한 리뷰 기준. Zod v4 기준.
 
 - **`.meta()` 호출 후 이전 인스턴스 참조 사용** — Zod 메서드는 불변(새 인스턴스 반환). `.refine()` 등을 거치면 메타데이터 사라짐. -> 체이닝 순서 주의, 최종 인스턴스에 `.meta()`.
 - **`.brand()` 런타임 효과 기대** — 정적 타입 전용. `.parse()` 결과는 동일. -> 런타임 검증이 필요하면 refinement 추가.
+- **`.brand()` 방향 미지정으로 codec input/output 브랜드 불일치** — 기본은 `"in"` (output만). codec/transform에서 양쪽 필요 시 -> `.brand<"T", "inout">()` 사용 (v4.2+).
+- **`.readonly()` 런타임 동결 효과 미인지** — `Object.freeze()` 적용됨. 런타임에 수정 시 `TypeError`. -> 의도적인지 확인 필요.
 
 ---
 
@@ -133,3 +141,13 @@ research/zod/ 11개 주제에서 추출한 리뷰 기준. Zod v4 기준.
 
 - **`.describe()` 대신 `.meta()` 권장** — `.describe()`는 v3 호환용. -> `.meta({ description: "..." })`.
 - **`z.fromJSONSchema()` 프로덕션 사용** — 실험적 API, 향후 변경 가능. -> 안정성 확인 필요.
+
+---
+
+## Packages & Architecture
+
+### WARNING
+
+- **`zod/v4/core` 직접 import** — 라이브러리/도구 빌더 전용. 애플리케이션 코드에서 사용 부적절. -> `zod` 또는 `zod/mini` 사용.
+- **번들 크기만으로 `zod/mini` 선택** — 백엔드/일반 프론트엔드에서 DX 손실 대비 이점 미미. -> 번들 크기 제약이 엄격한 경우에만 Mini 사용.
+- **`zod/mini`에서 로케일 미설정** — 기본 에러 메시지가 "Invalid input"으로만 출력. -> `z.config(z.locales.en())` 등 로케일 수동 로드.

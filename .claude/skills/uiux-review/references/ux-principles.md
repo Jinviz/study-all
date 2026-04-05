@@ -159,26 +159,35 @@ NNG 3가지 핵심 전략:
 
 ## 접근성
 
-> WCAG, Keyboard Navigation, Screen Reader
+> WCAG, Keyboard Navigation, Screen Reader, Visual Quality
 
-접근성 계층 (UI Design 5 Principles):
-- **색상 대비**: WCAG AA 기준 일반 텍스트 4.5:1, 큰 텍스트 3:1 이상
+접근성은 별도 감사가 아니라 시인성, 안정감, 조작 신뢰도를 높이는 미감 규칙이다.
+
+접근성 계층:
+- **색상 대비**: 일반 텍스트 4.5:1, 큰 텍스트 3:1, 비텍스트 식별 정보(focus ring/icon/border/state) 3:1
 - **키보드 내비게이션**: 모든 인터랙티브 요소에 키보드 접근 가능
 - **스크린 리더 호환**: 시맨틱 HTML, ARIA
-- **터치 타겟**: 최소 44x44px (Apple HIG), 48x48px (Material)
+- **터치/클릭 타겟**: 최소 24×24 CSS px (웹 안전선), 48dp (터치 친화 기본값)
+- **Reflow**: 400% zoom / 320px 폭에서 단방향 스크롤 유지
+- **텍스트 확대**: 200% resize + text spacing override에 콘텐츠 손실 없음
 
 ### CRITICAL
 
 - **키보드 접근 불가** — 인터랙티브 요소(`<div onClick>`, `<span onClick>`)에 키보드로 접근 불가. 사용자의 일부를 완전히 차단. → `<button>`, `<a>` 등 시맨틱 요소 사용, 또는 `role` + `tabIndex` + `onKeyDown`.
 - **색상만으로 정보 전달** — 에러를 빨간색만으로 표시하고 아이콘/텍스트 없음. 색각 이상자 접근 불가. → 색상 + 아이콘 + 텍스트로 정보 전달.
-- **대비 부족** — 텍스트와 배경의 명도 대비가 WCAG AA 미만 (일반 텍스트 4.5:1, 큰 텍스트 3:1). → 대비 비율 보장.
+- **대비 부족 (텍스트)** — 텍스트와 배경의 명도 대비가 WCAG AA 미만 (일반 텍스트 4.5:1, 큰 텍스트 3:1). → 대비 비율 보장.
+- **대비 부족 (비텍스트)** — focus ring, icon, border, selected state 같은 조작/상태 구분 시각 정보의 대비가 3:1 미만. → 대비는 text on background뿐 아니라 border on surface, icon on tint, focus ring on overlay까지 본다.
 
 ### WARNING
 
-- **포커스 표시 제거** — `outline: none`으로 포커스 인디케이터 제거. 키보드 사용자가 현재 위치를 모름. → 커스텀 포커스 스타일 제공 (`:focus-visible`).
+- **포커스 링 부실** — `outline: none`으로 제거하거나, 1px hairline focus만 제공. 키보드 사용자가 현재 위치를 모름. → 2px 이상 outline + offset 기본값. `:focus-visible`로 커스텀. component radius와 맞는 ring radius 사용. sticky/fixed UI에 가려지지 않도록 `scroll-margin-top` 고려.
+- **타겟 사이즈 미달** — icon-only button, pagination arrow, close button 등의 hit area가 24×24px 미만. → 시각 크기와 hit area를 분리해도 되지만, 누르는 면적은 최소 24×24px 보장. 터치 UI는 48dp 권장.
 - **alt 텍스트 부재/부적절** — `<img>`에 alt 없거나 "image1.png" 같은 무의미한 값. → 이미지의 의미를 전달하는 텍스트, 장식이면 `alt=""`.
 - **ARIA 라벨 누락** — 아이콘 전용 버튼에 텍스트 라벨 없음. 스크린 리더가 "버튼"만 읽음. → `aria-label` 또는 visually hidden 텍스트.
 - **폼 라벨 미연결** — `<input>` 에 `<label>` 미연결. 스크린 리더가 필드 목적을 읽을 수 없음. → `<label htmlFor>` 또는 `aria-labelledby`.
+- **Reflow 실패** — 400% zoom 또는 320px 폭에서 가로 스크롤 발생하거나 콘텐츠 잘림. → 읽기 중심 화면은 single-column 스택. 고정 높이 안 text 잘림 확인. viewport unit으로 text 강제 조절 지양.
+- **텍스트 확대 시 깨짐** — 200% text resize 또는 line-height 1.5/letter-spacing 0.12em override 시 레이아웃 붕괴. → text spacing override에 버티지 못하면 기본 리듬도 불안정할 가능성 큼.
+- **hover/focus 콘텐츠 계약 위반** — tooltip, hover card 등 추가 콘텐츠가 dismissible/hoverable/persistent 조건 미충족. → hover로 뜨는 정보는 focus로도 접근 가능, 포인터를 올려도 사라지면 안 됨, 닫기 수단 없이 다른 내용 가리면 안 됨. critical info를 hover-only로 두지 않는다.
 
 ---
 
@@ -209,6 +218,10 @@ NNG 3가지 핵심 전략:
 - [ ] 실수를 되돌릴 수 있는가? (Heuristic #3)
 - [ ] 관련 요소가 시각적으로 그룹화되어 있는가? (Gestalt)
 - [ ] extraneous cognitive load를 유발하는 장식이 없는가? (NNG: 시각적 잡음 제거)
-- [ ] 색상 대비가 4.5:1 이상인가? (WCAG AA)
+- [ ] 텍스트 대비 4.5:1, 큰 텍스트 3:1, 비텍스트 식별 정보 3:1을 충족하는가?
 - [ ] 키보드만으로 모든 기능 사용 가능한가?
+- [ ] focus ring이 2px 이상으로 배경에 묻히지 않는가?
+- [ ] 터치/클릭 타겟이 최소 24×24px인가? (모바일은 48dp)
+- [ ] 400% zoom / 320px 폭에서 단방향 스크롤로 유지되는가?
+- [ ] hover/focus 추가 콘텐츠가 dismissible, hoverable, persistent한가?
 - [ ] CTA가 시각적으로 가장 두드러지는가? (Von Restorff)
